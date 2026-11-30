@@ -85,9 +85,12 @@ export default function LoginPage() {
         </p>
         <div className="demo">
           <span>Demo accounts</span>
-          <span>
-            <b>admin@giki.edu.pk</b> / admin123
-          </span>
+          {/* The admin login only exists with this password on a local dev database. */}
+          {import.meta.env.DEV && (
+            <span>
+              <b>admin@giki.edu.pk</b> / admin123
+            </span>
+          )}
           <span>
             <b>aria.noor@giki.edu.pk</b> / student123
           </span>

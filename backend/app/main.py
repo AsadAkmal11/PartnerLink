@@ -34,7 +34,9 @@ async def _match_refresh_loop(stop_event: asyncio.Event) -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    print(f"PartnerLink API using database: {engine.url.database}", flush=True)
+    print(f"PartnerLink API using database: {engine.url.drivername}", flush=True)
+    if settings.hosted and settings.jwt_secret == "partnerlink-dev-secret-change-me":
+        raise RuntimeError("Set the JWT_SECRET environment variable before running on a hosted deployment")
     Base.metadata.create_all(bind=engine)
     ensure_columns()
     db = SessionLocal()
@@ -43,6 +45,10 @@ async def lifespan(_app: FastAPI):
     finally:
         db.close()
 
+    if settings.hosted:
+        # Serverless: no long-running loop. Scores are recomputed whenever a profile changes.
+        yield
+        return
     stop_event = asyncio.Event()
     task = asyncio.create_task(_match_refresh_loop(stop_event))
     yield

@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,11 +24,37 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60 * 24 * 7
     giki_email_domain: str = "giki.edu.pk"
+    # Admin account created on first start. Locally it defaults to admin123; on a hosted
+    # deployment there is no default, so no admin exists until ADMIN_PASSWORD is set.
+    admin_email: str = "admin@giki.edu.pk"
+    admin_password: str | None = None
+
+    @property
+    def hosted(self) -> bool:
+        """True on Vercel (serverless, read-only disk, public URL)."""
+        return bool(os.getenv("VERCEL"))
+
+    @property
+    def seed_admin_password(self) -> str | None:
+        if self.admin_password:
+            return self.admin_password
+        return None if self.hosted else "admin123"
 
     @property
     def resolved_database_url(self) -> str:
-        """Anchor relative SQLite paths (sqlite:///./data/x.db) to the backend folder."""
+        """Normalise the database URL.
+
+        Postgres URLs from hosting providers (postgres:// or postgresql://) use the psycopg 3
+        driver. Relative SQLite paths (sqlite:///./data/x.db) are anchored to the backend
+        folder, or to /tmp on a hosted deployment, whose disk is read-only.
+        """
+        url = self.database_url
+        for scheme in ("postgres://", "postgresql://"):
+            if url.startswith(scheme):
+                return "postgresql+psycopg://" + url[len(scheme):]
         prefix = "sqlite:///./"
+        if url.startswith(prefix) and self.hosted:
+            return "sqlite:////tmp/" + Path(url[len(prefix):]).name
         if self.database_url.startswith(prefix):
             path = BACKEND_DIR / self.database_url[len(prefix):]
             path.parent.mkdir(parents=True, exist_ok=True)

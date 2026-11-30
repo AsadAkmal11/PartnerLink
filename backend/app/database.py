@@ -2,14 +2,18 @@ from collections.abc import Generator
 
 from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.config import get_settings
 
 settings = get_settings()
 
 DATABASE_URL = settings.resolved_database_url
-connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, connect_args=connect_args)
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    # Serverless instances freeze between requests, so don't keep pooled connections around.
+    engine = create_engine(DATABASE_URL, poolclass=NullPool)
 
 
 @event.listens_for(engine, "connect")

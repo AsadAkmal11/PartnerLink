@@ -16,6 +16,7 @@ from app.models import (
     User,
     UserRole,
 )
+from app.config import get_settings
 from app.security import hash_password
 
 DOMAIN_NAMES = [
@@ -78,12 +79,18 @@ def _ensure_user(
 def seed_database(db: Session) -> None:
     domains = _domain_map(db)
 
-    admin = _ensure_user(
-        db,
-        email="admin@giki.edu.pk",
-        name="Platform Admin",
-        password="admin123",
-        role=UserRole.admin,
+    settings = get_settings()
+    admin_password = settings.seed_admin_password
+    admin = (
+        _ensure_user(
+            db,
+            email=settings.admin_email,
+            name="Platform Admin",
+            password=admin_password,
+            role=UserRole.admin,
+        )
+        if admin_password
+        else None
     )
 
     demo_students = [
@@ -260,7 +267,7 @@ def seed_database(db: Session) -> None:
             ProfessorApproval(
                 professor_id=professor.id,
                 status=item["status"],
-                admin_id=admin.id if item["status"] == ApprovalStatus.APPROVED else None,
+                admin_id=admin.id if admin and item["status"] == ApprovalStatus.APPROVED else None,
             )
         )
 
