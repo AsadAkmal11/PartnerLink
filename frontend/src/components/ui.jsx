@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export const INKS = ['var(--pink)', 'var(--blue)', 'var(--yel)', 'var(--teal)', 'var(--org)'];
@@ -100,6 +101,96 @@ export function ReachOut({ email, subject, as, variant, size = 'sm', className =
   );
 }
 
+/** Small round profile photo; falls back to initials on the person's ink. */
+export function Avatar({ src, name = '', size = 32, className = '' }) {
+  const style = { '--s': `${size}px`, '--c': inkFor(name) };
+  if (src) return <img className={'avatar ' + className} src={src} alt="" style={style} />;
+  return (
+    <span className={'avatar avatar-ini ' + className} style={style} aria-hidden="true">
+      {initials(name)}
+    </span>
+  );
+}
+
+const AVATAR_PX = 256;
+const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
+
+/** Centre-crop an image file to a square and shrink it to a small JPEG data URL. */
+export function resizeAvatar(file) {
+  return new Promise((resolve, reject) => {
+    if (!file?.type?.startsWith('image/')) return reject(new Error('Choose an image file (JPG, PNG or WebP).'));
+    if (file.size > MAX_SOURCE_BYTES) return reject(new Error('That image is over 15 MB. Choose a smaller one.'));
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = AVATAR_PX;
+      canvas.height = AVATAR_PX;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, AVATAR_PX, AVATAR_PX);
+      ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, AVATAR_PX, AVATAR_PX);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Could not read that image. Try a JPG or PNG.'));
+    };
+    img.src = url;
+  });
+}
+
+/** Photo chooser with a round preview. `value` is a data URL (or empty). */
+export function AvatarPicker({ value, name, onChange, label = 'Profile photo', hint }) {
+  const id = useId();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function onFile(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setError('');
+    setBusy(true);
+    try {
+      onChange(await resizeAvatar(file));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="avatar-pick">
+      <Avatar src={value} name={name || '?'} size={72} />
+      <div className="avatar-pick-body">
+        <span className="legend">{label}</span>
+        <div className="row-act">
+          <input id={id} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={onFile} />
+          <label htmlFor={id} className="btn btn-sm">
+            {busy ? 'Loading…' : value ? 'Change photo' : 'Upload photo'}
+          </label>
+          {value && (
+            <Button size="sm" onClick={() => onChange('')}>
+              Remove
+            </Button>
+          )}
+        </div>
+        {error ? (
+          <span className="err" role="alert">
+            {error}
+          </span>
+        ) : (
+          hint && <span className="muted avatar-hint">{hint}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Field({ label, children }) {
   return (
     <label className="field">
@@ -158,7 +249,7 @@ export function PageHead({ label, title, children }) {
 }
 
 /** The landing's speaker card, reused for every person in the app. */
-export function PersonCard({ index, name, role, score, bio, tags = [], domains = [], projects, projectsLink, foot }) {
+export function PersonCard({ index, name, avatar, role, score, bio, tags = [], domains = [], projects, projectsLink, foot }) {
   const ini = initials(name);
   return (
     <li className="person" style={{ '--a': INKS[index % INKS.length], '--n': index, '--r': `${index % 2 ? 3 : -3}deg` }}>
@@ -169,8 +260,13 @@ export function PersonCard({ index, name, role, score, bio, tags = [], domains =
         {score != null && <span className="person-score">{Math.round(score * 100)}% match</span>}
       </span>
       <span className="person-info">
-        <b className="person-name">{name}</b>
-        {role && <span className="person-role">{role}</span>}
+        <span className="person-id">
+          <Avatar src={avatar} name={name} size={40} />
+          <span className="person-id-text">
+            <b className="person-name">{name}</b>
+            {role && <span className="person-role">{role}</span>}
+          </span>
+        </span>
         {score != null && <span className="sr-only">{Math.round(score * 100)} percent match</span>}
         {bio && <span className="person-bio">“{bio}”</span>}
         {(tags.length > 0 || domains.length > 0) && (

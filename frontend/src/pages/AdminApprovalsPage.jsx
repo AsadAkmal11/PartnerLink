@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, PageHead, Segmented, Stamp } from '../components/ui.jsx';
+import { Avatar, Button, PageHead, Segmented, Stamp } from '../components/ui.jsx';
 import { api } from '../services/api.js';
 
 const when = (iso) =>
@@ -68,7 +68,10 @@ export default function AdminApprovalsPage() {
           {rows.map((row, i) => (
             <li key={row.id} className="row" data-s={row.status} style={{ '--n': i }}>
               <div className="row-m">
-                <h3>{row.professor_name}</h3>
+                <h3 className="prof-line">
+                  <Avatar src={row.professor_avatar} name={row.professor_name} size={32} />
+                  {row.professor_name}
+                </h3>
                 <span className="row-meta">
                   {row.professor_email} · {row.department}
                 </span>

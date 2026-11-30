@@ -19,6 +19,7 @@ def _approval_out(row: ProfessorApproval) -> ApprovalOut:
         professor_id=professor.id,
         professor_name=professor.user.name,
         professor_email=professor.user.email,
+        professor_avatar=professor.user.avatar,
         department=professor.department,
         domains=[DomainOut.model_validate(link.domain) for link in professor.domains if link.domain],
         status=row.status.value,

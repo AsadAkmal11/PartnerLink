@@ -43,6 +43,8 @@ def update_my_student_profile(
 
     if payload.name is not None:
         user.name = payload.name.strip()
+    if payload.avatar is not None:
+        user.avatar = payload.avatar or None
     if payload.cgpa is not None:
         student.cgpa = payload.cgpa
     if payload.program is not None:
@@ -119,6 +121,8 @@ def update_my_professor_profile(
 
     if payload.name is not None:
         user.name = payload.name.strip()
+    if payload.avatar is not None:
+        user.avatar = payload.avatar or None
     if payload.department is not None:
         professor.department = payload.department.strip()
     if payload.bio is not None:

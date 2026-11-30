@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { Button, ChipSelect, Field, Plates, Segmented } from '../components/ui.jsx';
+import { AvatarPicker, Button, ChipSelect, Field, Plates, Segmented } from '../components/ui.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
 import { ROUTES } from '../routes/paths.js';
@@ -21,6 +21,7 @@ export default function RegisterPage() {
     cgpa: '',
     department: '',
     domain_ids: [],
+    avatar: '',
   });
 
   useEffect(() => {
@@ -39,6 +40,10 @@ export default function RegisterPage() {
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
+    if (!form.avatar) {
+      setError('Add a profile photo so others can recognise you.');
+      return;
+    }
     setSubmitting(true);
     try {
       if (role === 'student') {
@@ -48,6 +53,7 @@ export default function RegisterPage() {
           password: form.password,
           program: form.program || null,
           cgpa: form.cgpa === '' ? null : Number(form.cgpa),
+          avatar: form.avatar,
         });
       } else {
         await registerProfessor({
@@ -56,6 +62,7 @@ export default function RegisterPage() {
           password: form.password,
           department: form.department.trim(),
           domain_ids: form.domain_ids,
+          avatar: form.avatar,
         });
       }
       navigate(ROUTES.DASHBOARD);
@@ -107,6 +114,17 @@ export default function RegisterPage() {
             ]}
           />
         </div>
+
+        <AvatarPicker
+          value={form.avatar}
+          name={form.name}
+          onChange={(v) => {
+            update('avatar', v);
+            if (v) setError('');
+          }}
+          label="Profile photo · required"
+          hint={student ? 'Shown on your card so teammates know who you are.' : 'Shown on your faculty card and your projects.'}
+        />
 
         <Field label="Full name">
           <input className="input" required autoComplete="name" value={form.name} onChange={(e) => update('name', e.target.value)} />

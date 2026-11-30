@@ -122,6 +122,7 @@ function StudentDashboard({ student }) {
                 key={peer.id}
                 index={i}
                 name={peer.name}
+                avatar={peer.avatar}
                 role={peer.program || peer.email}
                 score={similarity_score}
                 bio={peer.bio}

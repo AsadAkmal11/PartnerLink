@@ -55,6 +55,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
+    # Profile photo as a small data URL (the browser resizes it before upload).
+    avatar: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     student: Mapped["Student | None"] = relationship(back_populates="user", uselist=False)

@@ -1,7 +1,38 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+import base64
+import re
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+_AVATAR_RE = re.compile(r"^data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*)$")
+MAX_AVATAR_BYTES = 300 * 1024
+
+
+def check_avatar(value: str | None) -> str | None:
+    """Accept a small PNG/JPEG/WebP data URL; "" clears the photo."""
+    if value is None or value == "":
+        return value
+    match = _AVATAR_RE.match(value)
+    if not match:
+        raise ValueError("Profile photo must be a PNG, JPEG or WebP image")
+    try:
+        raw = base64.b64decode(match.group(2), validate=True)
+    except ValueError as exc:
+        raise ValueError("Profile photo is not valid image data") from exc
+    if len(raw) > MAX_AVATAR_BYTES:
+        raise ValueError("Profile photo is too large (300 KB max)")
+    return value
+
+
+class AvatarMixin(BaseModel):
+    avatar: str | None = None
+
+    @field_validator("avatar")
+    @classmethod
+    def _avatar(cls, value: str | None) -> str | None:
+        return check_avatar(value)
 
 
 class TokenResponse(BaseModel):
@@ -14,7 +45,7 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=6)
 
 
-class StudentRegisterRequest(BaseModel):
+class StudentRegisterRequest(AvatarMixin):
     name: str = Field(min_length=2, max_length=120)
     email: EmailStr
     password: str = Field(min_length=6)
@@ -22,7 +53,7 @@ class StudentRegisterRequest(BaseModel):
     cgpa: float | None = Field(default=None, ge=0, le=4)
 
 
-class ProfessorRegisterRequest(BaseModel):
+class ProfessorRegisterRequest(AvatarMixin):
     name: str = Field(min_length=2, max_length=120)
     email: EmailStr
     password: str = Field(min_length=6)
@@ -45,6 +76,7 @@ class UserOut(BaseModel):
     email: EmailStr
     name: str
     role: Literal["student", "professor", "admin"]
+    avatar: str | None = None
     created_at: datetime
 
 
@@ -53,6 +85,7 @@ class StudentProfileOut(BaseModel):
     user_id: str
     name: str
     email: EmailStr
+    avatar: str | None = None
     cgpa: float | None
     program: str | None
     bio: str | None
@@ -61,7 +94,7 @@ class StudentProfileOut(BaseModel):
     desired_domains: list[DomainOut]
 
 
-class StudentProfileUpdate(BaseModel):
+class StudentProfileUpdate(AvatarMixin):
     name: str | None = Field(default=None, min_length=2, max_length=120)
     cgpa: float | None = Field(default=None, ge=0, le=4)
     program: str | None = None
@@ -75,6 +108,7 @@ class ProjectProfessorOut(BaseModel):
     id: str
     name: str
     email: EmailStr
+    avatar: str | None = None
     department: str
 
 
@@ -82,6 +116,7 @@ class ProjectMemberOut(BaseModel):
     id: str
     name: str
     email: EmailStr
+    avatar: str | None = None
     program: str | None = None
 
 
@@ -121,6 +156,7 @@ class ProfessorProfileOut(BaseModel):
     user_id: str
     name: str
     email: EmailStr
+    avatar: str | None = None
     department: str
     bio: str | None
     domains: list[DomainOut]
@@ -129,7 +165,7 @@ class ProfessorProfileOut(BaseModel):
     projects: list[ProjectOut] = Field(default_factory=list)
 
 
-class ProfessorProfileUpdate(BaseModel):
+class ProfessorProfileUpdate(AvatarMixin):
     name: str | None = Field(default=None, min_length=2, max_length=120)
     department: str | None = Field(default=None, min_length=2, max_length=160)
     bio: str | None = None
@@ -152,6 +188,7 @@ class ApprovalOut(BaseModel):
     professor_id: str
     professor_name: str
     professor_email: EmailStr
+    professor_avatar: str | None = None
     department: str
     domains: list[DomainOut]
     status: Literal["PENDING", "APPROVED", "REJECTED"]

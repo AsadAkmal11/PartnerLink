@@ -1,7 +1,7 @@
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ROUTES } from '../routes/paths.js';
-import { Button, Colophon, Crops, inkFor, initials } from './ui.jsx';
+import { Avatar, Button, Colophon, Crops } from './ui.jsx';
 
 function Logo() {
   return (
@@ -85,9 +85,7 @@ export function AppShell() {
           </nav>
           <div className="top-r">
             <span className="who">
-              <span className="dot" style={{ '--c': inkFor(user?.name) }} aria-hidden="true">
-                {initials(user?.name)}
-              </span>
+              <Avatar src={user?.avatar} name={user?.name} size={28} />
               <span className="who-name">
                 <b>{user?.name}</b> · {user?.role}
               </span>

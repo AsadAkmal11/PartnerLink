@@ -95,6 +95,7 @@ export default function DiscoveryPage() {
                   key={s.id}
                   index={i}
                   name={s.name}
+                  avatar={s.avatar}
                   role={s.program || s.email}
                   bio={s.bio}
                   tags={s.skills.slice(0, 4).map((x) => x.name)}
@@ -112,6 +113,7 @@ export default function DiscoveryPage() {
                   key={p.id}
                   index={i}
                   name={p.name}
+                  avatar={p.avatar}
                   role={p.department}
                   bio={p.bio}
                   domains={p.domains.map((d) => d.name)}

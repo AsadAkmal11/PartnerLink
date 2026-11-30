@@ -15,6 +15,7 @@ def user_out(user: User) -> UserOut:
         id=user.id,
         email=user.email,
         name=user.name,
+        avatar=user.avatar,
         role=user.role.value,
         created_at=user.created_at,
     )
@@ -35,6 +36,7 @@ def student_profile_out(student: Student) -> StudentProfileOut:
         id=student.id,
         user_id=student.user_id,
         name=student.user.name,
+        avatar=student.user.avatar,
         email=student.user.email,
         cgpa=student.cgpa,
         program=student.program,
@@ -59,6 +61,7 @@ def project_out(project: Project) -> ProjectOut:
         professor=ProjectProfessorOut(
             id=prof.id,
             name=prof.user.name,
+            avatar=prof.user.avatar,
             email=prof.user.email,
             department=prof.department,
         ),
@@ -66,6 +69,7 @@ def project_out(project: Project) -> ProjectOut:
             ProjectMemberOut(
                 id=m.student.id,
                 name=m.student.user.name,
+                avatar=m.student.user.avatar,
                 email=m.student.user.email,
                 program=m.student.program,
             )
@@ -86,6 +90,7 @@ def professor_profile_out(professor: Professor, *, open_projects_only: bool = Fa
         id=professor.id,
         user_id=professor.user_id,
         name=professor.user.name,
+        avatar=professor.user.avatar,
         email=professor.user.email,
         department=professor.department,
         bio=professor.bio,

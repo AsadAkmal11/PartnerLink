@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, ChipSelect, Field, PageHead, Rule } from '../components/ui.jsx';
+import { AvatarPicker, Button, ChipSelect, Field, PageHead, Rule } from '../components/ui.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
 
@@ -37,6 +37,7 @@ function StudentProfileForm({ student, onSaved }) {
   const [domains, setDomains] = useState(null);
   const [form, setForm] = useState({
     name: student?.name || '',
+    avatar: student?.avatar || '',
     program: student?.program || '',
     cgpa: student?.cgpa ?? '',
     bio: student?.bio || '',
@@ -60,6 +61,7 @@ function StudentProfileForm({ student, onSaved }) {
     try {
       await api.updateStudentProfile({
         name: form.name,
+        avatar: form.avatar,
         program: form.program || null,
         cgpa: form.cgpa === '' ? null : Number(form.cgpa),
         bio: form.bio || null,
@@ -83,6 +85,7 @@ function StudentProfileForm({ student, onSaved }) {
     <form onSubmit={onSubmit} className="form" style={{ gap: 48 }}>
       <Block label="01 — The basics">
         <div className="form">
+          <AvatarPicker value={form.avatar} name={form.name} onChange={(v) => setForm((p) => ({ ...p, avatar: v }))} />
           <div className="form-row">
             <Field label="Name">
               <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -153,6 +156,7 @@ function ProfessorProfileForm({ professor, onSaved }) {
   const [domains, setDomains] = useState(null);
   const [form, setForm] = useState({
     name: professor?.name || '',
+    avatar: professor?.avatar || '',
     department: professor?.department || '',
     bio: professor?.bio || '',
     domain_ids: professor?.domains?.map((d) => d.id) || [],
@@ -173,6 +177,7 @@ function ProfessorProfileForm({ professor, onSaved }) {
     try {
       await api.updateProfessorProfile({
         name: form.name,
+        avatar: form.avatar,
         department: form.department,
         bio: form.bio || null,
         domain_ids: form.domain_ids,
@@ -190,6 +195,7 @@ function ProfessorProfileForm({ professor, onSaved }) {
     <form onSubmit={onSubmit} className="form" style={{ gap: 48 }}>
       <Block label="01 — The basics">
         <div className="form">
+          <AvatarPicker value={form.avatar} name={form.name} onChange={(v) => setForm((p) => ({ ...p, avatar: v }))} />
           <div className="form-row">
             <Field label="Name">
               <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />

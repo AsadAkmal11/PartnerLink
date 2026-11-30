@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.database import Base, SessionLocal, engine
+from app.database import Base, SessionLocal, engine, ensure_columns
 from app.matching import recompute_all_matches
 from app.routers import admin, auth, domains, health, matches, professors, profiles, projects, students
 from app.seed import seed_database
@@ -36,6 +36,7 @@ async def _match_refresh_loop(stop_event: asyncio.Event) -> None:
 async def lifespan(_app: FastAPI):
     print(f"PartnerLink API using database: {engine.url.database}", flush=True)
     Base.metadata.create_all(bind=engine)
+    ensure_columns()
     db = SessionLocal()
     try:
         seed_database(db)

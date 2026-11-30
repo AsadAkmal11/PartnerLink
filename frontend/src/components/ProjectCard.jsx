@@ -1,4 +1,4 @@
-import { Button, ReachOut } from './ui.jsx';
+import { Avatar, Button, ReachOut } from './ui.jsx';
 
 export default function ProjectCard({
   project,
@@ -29,8 +29,11 @@ export default function ProjectCard({
         {!closed && !joined && full && <span className="stamp">Full</span>}
       </div>
       <h3 className="project-title">{project.title}</h3>
-      <p className="person-role">
-        {project.professor.name} · {project.professor.department}
+      <p className="person-role prof-line">
+        <Avatar src={project.professor.avatar} name={project.professor.name} size={24} />
+        <span>
+          {project.professor.name} · {project.professor.department}
+        </span>
       </p>
       <p className="project-summary">{project.summary}</p>
       {(project.domains.length > 0 || project.skills.length > 0) && (
@@ -50,11 +53,12 @@ export default function ProjectCard({
       {!readonly && (
         <div className="project-foot">
           {members.length > 0 && (owner || joined) && (
-            <div className="offers" style={{ marginBottom: 14 }}>
+            <div className="offers offers-people" style={{ marginBottom: 14 }}>
               <span className="label">Team</span>
               <ul>
                 {members.map((m) => (
                   <li key={m.id}>
+                    <Avatar src={m.avatar} name={m.name} size={28} />
                     <div>
                       {m.name}
                       <span>

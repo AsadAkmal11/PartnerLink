@@ -44,6 +44,7 @@ def register_student(payload: StudentRegisterRequest, db: Session = Depends(get_
         name=payload.name.strip(),
         password_hash=hash_password(payload.password),
         role=UserRole.student,
+        avatar=payload.avatar or None,
     )
     db.add(user)
     db.flush()
@@ -80,6 +81,7 @@ def register_professor(payload: ProfessorRegisterRequest, db: Session = Depends(
         name=payload.name.strip(),
         password_hash=hash_password(payload.password),
         role=UserRole.professor,
+        avatar=payload.avatar or None,
     )
     db.add(user)
     db.flush()

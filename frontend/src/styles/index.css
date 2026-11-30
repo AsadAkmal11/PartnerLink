@@ -135,6 +135,19 @@ mark { background: none; color: inherit; box-shadow: inset 0 -.42em 0 color-mix(
 .person-no { position: absolute; right: 10px; top: 10px; z-index: 1; font: 600 11px/1 var(--mono); color: var(--dark-ink); }
 .person-score { position: absolute; right: 10px; bottom: 10px; z-index: 1; padding: 6px 9px; background: var(--dark-ink); color: var(--ink); font: 700 12px/1 var(--mono); letter-spacing: .04em; }
 .person-info { display: grid; gap: 8px; align-content: start; padding: 16px 16px 18px; }
+.avatar { display: inline-grid; place-items: center; flex: none; width: var(--s, 32px); height: var(--s, 32px); border-radius: 50%; object-fit: cover; border: 1.5px solid var(--ink); background: var(--paper); }
+.avatar-ini { background: var(--c, var(--pink)); color: var(--dark-ink); font: 700 calc(var(--s, 32px) * .36)/1 var(--mono); }
+.avatar-pick { display: flex; align-items: center; gap: 16px; }
+.avatar-pick-body { display: grid; gap: 8px; justify-items: start; }
+.avatar-pick label.btn { cursor: pointer; }
+.avatar-pick input:focus-visible + .btn { outline: 2px solid var(--blue); outline-offset: 2px; }
+.avatar-hint { font-size: 13px; }
+.person-id { display: flex; align-items: center; gap: 12px; }
+.person-id-text { display: grid; gap: 4px; min-width: 0; }
+.who-av { display: inline-flex; }
+.prof-line { display: flex; align-items: center; gap: 8px; }
+.offers.offers-people li { grid-template-columns: auto 1fr; align-items: center; }
+.offers.offers-people li::before { display: none; }
 .person-name { font-weight: 800; font-stretch: 100%; font-size: clamp(18px, 1.6vw, 24px); }
 .person-role { font: 500 11.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--mute); }
 .person-bio { font-size: 15px; line-height: 1.4; }
