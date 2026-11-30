@@ -849,7 +849,8 @@ function buildAll(root: HTMLElement) {
     const kind = stage.dataset.stage!
     const all = [...stage.querySelectorAll< HTMLElement>(".ov-hand")]
     const frames = [...stage.querySelectorAll< HTMLElement>(".ov-frm")]
-    const n = crewSize(stage.offsetWidth, all.length)
+    // The hero opens with the crew in the corners: on narrow screens keep one cursor per corner.
+    const n = kind === "hero" && stage.offsetWidth < 720 ? Math.min(all.length, 4) : crewSize(stage.offsetWidth, all.length)
     all.slice(n).forEach((el) => gsap.set(el, { display: "none" }))
     const tl = gsap.timeline({ paused: true, defaults: { overwrite: false } })
     const D = director(tl, stage, all.slice(0, n), frames.slice(0, n), cleanups)

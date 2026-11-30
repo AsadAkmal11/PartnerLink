@@ -248,7 +248,7 @@ export default function ProjectsPage() {
         </p>
       </div>
 
-      <div className="filters rise" style={{ '--d': 180, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+      <div className="filters filters-2 rise" style={{ '--d': 180 }}>
         <Field label="Search">
           <input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Title, topic or faculty name" />
         </Field>
