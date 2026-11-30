@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -15,6 +15,7 @@ from app.models import (
     UserRole,
 )
 from app.schemas import (
+    DeleteAccountRequest,
     LoginRequest,
     MeResponse,
     MessageOut,
@@ -118,6 +119,31 @@ def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
         student=student_profile_out(student) if student else None,
         professor=professor_profile_out(professor) if professor else None,
     )
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_my_account(
+    payload: DeleteAccountRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Permanently delete the signed-in account.
+
+    The database cascades the rest: the student or faculty profile, skills and domains,
+    project memberships, match scores, and any projects a professor posted.
+    """
+    if user.role == UserRole.admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin accounts can't be deleted from the app",
+        )
+    if not verify_password(payload.password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Incorrect password")
+    user_id = user.id
+    db.expunge_all()
+    db.execute(delete(User).where(User.id == user_id))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/ping-auth", response_model=MessageOut)

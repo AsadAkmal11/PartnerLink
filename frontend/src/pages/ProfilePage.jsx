@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AvatarPicker, Button, ChipSelect, Field, PageHead, Rule } from '../components/ui.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { api } from '../services/api.js';
+import { api, clearToken } from '../services/api.js';
+import { ROUTES } from '../routes/paths.js';
 
 const toggleIn = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
@@ -231,6 +232,84 @@ function ProfessorProfileForm({ professor, onSaved }) {
   );
 }
 
+function DeleteAccount({ role }) {
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  const lost =
+    role === 'professor'
+      ? 'your faculty profile, your research domains and every project you have posted (students who joined them lose their place)'
+      : 'your profile, skills, match scores and your place in any project you have joined';
+
+  async function onDelete(e) {
+    e.preventDefault();
+    setDeleting(true);
+    setError('');
+    try {
+      await api.deleteAccount(password);
+      // Clear the session and reload on the home page. Signing out in place would let the
+      // signed-in area's guard redirect to the sign-in page before the router moves home.
+      clearToken();
+      window.location.replace(ROUTES.HOME);
+    } catch (err) {
+      setError(err.message);
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <Block label="Delete account">
+      {!open ? (
+        <div className="callout">
+          <p className="muted" style={{ maxWidth: 560 }}>
+            Permanently remove your PartnerLink account. This deletes {lost}. It can&rsquo;t be undone.
+          </p>
+          <Button onClick={() => setOpen(true)}>Delete my account</Button>
+        </div>
+      ) : (
+        <form className="card form danger" onSubmit={onDelete}>
+          <p className="h3">Delete your account for good?</p>
+          <p className="muted">
+            This permanently deletes {lost}. There is no undo, and you would need to register again to come back.
+          </p>
+          <Field label="Type your password to confirm">
+            <input
+              className="input"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </Field>
+          {error && (
+            <p className="err" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="row-act">
+            <Button type="submit" variant="solid" className="btn-danger" disabled={deleting || !password}>
+              {deleting ? 'Deleting…' : 'Permanently delete account'}
+            </Button>
+            <Button
+              onClick={() => {
+                setOpen(false);
+                setPassword('');
+                setError('');
+              }}
+              disabled={deleting}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
+    </Block>
+  );
+}
+
 export default function ProfilePage() {
   const { user, student, professor, refresh } = useAuth();
 
@@ -244,6 +323,11 @@ export default function ProfilePage() {
         {user?.role === 'professor' && <ProfessorProfileForm professor={professor} onSaved={refresh} />}
         {user?.role === 'admin' && (
           <p className="empty">Admin accounts manage faculty approvals. Use the Approvals desk to review pending professors.</p>
+        )}
+        {(user?.role === 'student' || user?.role === 'professor') && (
+          <div style={{ marginTop: 48 }}>
+            <DeleteAccount role={user.role} />
+          </div>
         )}
       </div>
     </>

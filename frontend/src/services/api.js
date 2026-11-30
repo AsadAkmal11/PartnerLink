@@ -84,6 +84,8 @@ export const api = {
   registerProfessor: (payload) =>
     apiFetch('/api/auth/register/professor', { method: 'POST', body: JSON.stringify(payload) }),
   me: () => apiFetch('/api/auth/me'),
+  deleteAccount: (password) =>
+    apiFetch('/api/auth/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
   domains: (kind) => apiFetch(`/api/domains${kind ? `?kind=${encodeURIComponent(kind)}` : ''}`),
   updateStudentProfile: (payload) =>
     apiFetch('/api/profiles/student/me', { method: 'PUT', body: JSON.stringify(payload) }),

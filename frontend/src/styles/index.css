@@ -201,6 +201,8 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .demo b { color: var(--ink); font-weight: 600; }
 
 /* ---- dashboard bits ---- */
+.danger { border-color: var(--pink); }
+.btn.btn-danger { background: var(--pink); border-color: var(--pink); color: var(--dark-ink); }
 .callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
 .stat { display: grid; gap: 10px; padding: 20px 18px 22px 0; }
