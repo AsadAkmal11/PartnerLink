@@ -663,40 +663,6 @@ export default function OverprintSwarmTemplate({
     return () => { cancelAnimationFrame(raf); ctx.revert() }
   }, [live, layout])
 
-  // Intro: the print job opens, two plates ink in, the crew arrives one by one, then hands over to scroll.
-  // Time-based and played once; it moves the glyph wrappers, never the cursors the scroll timeline owns.
-  useIso(() => {
-    if (!live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const root = rootRef.current!
-    const stage = root.querySelector< HTMLElement>('[data-stage="hero"]')!
-    const k = (n: string) => stage.querySelector< HTMLElement>('[data-k="' + n + '"]')!
-    const ctx = gsap.context(() => {
-      const gs = [...stage.querySelectorAll< HTMLElement>(".ov-hand")].filter((h) => h.style.display !== "none").map((h) => h.querySelector< HTMLElement>(".ov-hg")!)
-      const W = stage.offsetWidth
-      const H = stage.offsetHeight
-      const n = k("pre-n")
-      k("pre-t").textContent = String(gs.length)
-      const tl = gsap.timeline({ delay: 0.15 })
-      tl.from(k("hint"), { opacity: 0, y: 8, duration: 0.4, ease: "power2.out" }, 0)
-      tl.fromTo(k("pre-p"), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 0.2)
-      tl.fromTo(k("pre-b"), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 0.75)
-      gs.forEach((g, i) => {
-        const a = (i / gs.length) * Math.PI * 2 + 0.4
-        tl.from(g, { x: Math.cos(a) * W * 0.65, y: Math.sin(a) * H * 0.75, duration: 0.85, ease: "power3.out" }, 0.3 + i * 0.13)
-        tl.call(() => { n.textContent = String(i + 1) }, undefined, 0.3 + i * 0.13 + 0.6)
-      })
-      n.textContent = "0"
-      const done = 0.3 + gs.length * 0.13 + 0.7
-      tl.to(k("pre-wait"), { opacity: 0, y: -6, duration: 0.25 }, done)
-      tl.fromTo(k("pre-go"), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3 }, done + 0.1)
-      // Scroll during the intro? Skip to the end so nothing fights the scrub.
-      const skip = () => { if (window.scrollY > 4) tl.progress(1) }
-      window.addEventListener("scroll", skip, { passive: true })
-      return () => { window.removeEventListener("scroll", skip); n.textContent = String(gs.length) }
-    }, root)
-    return () => ctx.revert()
-  }, [live])
-
   const ids = (n: number, off: number) => Array.from({ length: n }, (_, i) => (i + off) % crew.length)
 
   return (
@@ -764,9 +730,12 @@ export default function OverprintSwarmTemplate({
           </footer>
 
           <div className="ov-hint" aria-hidden="true" data-k="hint">
-            <span className="ov-pre-top"><b>{brand.toLowerCase()}-{edition.replace(/\D/g, "")}.fyp</b><span><span data-k="pre-n">{crew.length}</span> of <span data-k="pre-t">{crew.length}</span> teammates</span></span>
-            <span className="ov-pre-bar"><i data-k="pre-p" /><i data-k="pre-b" /></span>
-            <span className="ov-pre-msg"><span data-k="pre-wait">Ranking your matches…</span><span data-k="pre-go">Scroll — watch your team assemble ↓</span></span>
+            <span className="ov-go" data-k="pre-go">
+              <span className="ov-go-t">Scroll to explore</span>
+              <svg className="ov-go-a" width="26" height="34" viewBox="0 0 26 34" aria-hidden="true">
+                <path d="M13 2v28M3 20l10 10 10-10" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
           </div>
           <Hands crew={crew} ids={ids(crew.length, 0)} />
         </div>
@@ -917,12 +886,18 @@ type Q = (k: string) => HTMLElement
 type QA = (k: string) => HTMLElement[]
 
 function hero(D: Dir, tl: gsap.core.Timeline, q: Q, qa: QA, narrow: boolean) {
-  // The crew waits around the scroll hint, then fans out.
+  // Opening frame: the crew waits in the four corners around "Scroll to explore", then gets to work.
   const hint = q("hint")
-  const hb = D.B(hint)
+  const inset = narrow ? 40 : 64
   D.hands.forEach((h, i) => {
-    const a = (i / D.hands.length) * Math.PI * 2 - Math.PI / 2
-    D.place(h, { x: hb.x + hb.w / 2 + Math.cos(a) * (hb.w * 0.6 + 24), y: hb.y + hb.h / 2 + Math.sin(a) * 86 - 10 })
+    const c = i % 4
+    const ring = Math.floor(i / 4)
+    const right = c % 2 === 1
+    const bottom = c >= 2
+    D.place(h, {
+      x: right ? D.W - inset - 70 - ring * 46 : inset + ring * 46,
+      y: bottom ? D.H - inset - 30 - ring * 40 : inset + ring * 40,
+    })
     h.t = 0.25
   })
   tl.to(hint, { opacity: 0, y: -10, duration: 0.35 }, 0.05)
@@ -1246,14 +1221,11 @@ const CSS = `
 .ov-colo-crew i{width:22px;height:22px;margin-left:-5px;border-radius:50%;background:var(--c);color:var(--ct);display:grid;place-items:center;font:700 10px/1 var(--ov-mono);font-style:normal;box-shadow:0 0 0 2px var(--ov-paper)}
 .ov-hint{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:5;width:min(340px,78%);display:none;gap:10px;font:500 11.5px/1.3 var(--ov-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ov-mute)}
 .ov-live .ov-hint{display:grid}
-.ov-pre-top{display:flex;justify-content:space-between;gap:12px;color:var(--ov-ink)}
-.ov-pre-top b{font-weight:700;text-transform:none;letter-spacing:.02em}
-.ov-pre-bar{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:6px}
-.ov-pre-bar i{display:block;background:var(--ov-pink);transform-origin:0 50%}
-.ov-pre-bar i + i{background:var(--ov-blue)}
-.ov-pre-msg{display:grid}
-.ov-pre-msg > span{grid-area:1/1}
-.ov-pre-msg > span + span{opacity:0;color:var(--ov-ink)}
+.ov-go{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max-content;display:grid;justify-items:center;gap:14px;pointer-events:none}
+.ov-go-t{font:700 clamp(13px,1.4cqi,17px)/1 var(--ov-mono);text-transform:uppercase;letter-spacing:.18em;color:var(--ov-ink);animation:ov-pulse 1.8s ease-in-out infinite}
+.ov-go-a{color:var(--ov-pink);animation:ov-pulse 1.8s ease-in-out infinite,ov-bob 1.8s ease-in-out infinite}
+@keyframes ov-pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes ov-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 .ov-menu{position:absolute;left:0;top:0;display:grid;width:176px;padding:6px;border-radius:10px;background:#1C1B21;color:#F3EEE3;font:500 12px/1 var(--ov-mono);box-shadow:0 14px 34px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.06);opacity:0;z-index:2}
 .ov-menu span{display:flex;align-items:center;height:30px;padding:0 10px;border-radius:6px}
 .ov-menu span[data-on="1"]{background:var(--c);color:#fff}
