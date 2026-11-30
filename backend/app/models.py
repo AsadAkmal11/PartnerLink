@@ -190,6 +190,11 @@ class Project(Base):
         back_populates="project",
         cascade="all, delete-orphan",
     )
+    members: Mapped[list["ProjectMember"]] = relationship(
+        back_populates="project",
+        cascade="all, delete-orphan",
+        order_by="ProjectMember.joined_at",
+    )
 
 
 class ProjectDomain(Base):
@@ -204,3 +209,18 @@ class ProjectDomain(Base):
 
     project: Mapped[Project] = relationship(back_populates="domains")
     domain: Mapped[Domain] = relationship()
+
+
+class ProjectMember(Base):
+    """A student who has joined a faculty project."""
+
+    __tablename__ = "project_members"
+    __table_args__ = (UniqueConstraint("project_id", "student_id", name="uq_project_member"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    student_id: Mapped[str] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"), index=True)
+    joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    project: Mapped[Project] = relationship(back_populates="members")
+    student: Mapped[Student] = relationship()

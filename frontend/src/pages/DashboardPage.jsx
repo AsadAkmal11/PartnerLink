@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, INKS, PageHead, PersonCard, Rule, Stamp } from '../components/ui.jsx';
+import { Button, INKS, PageHead, PersonCard, ReachOut, Rule, Stamp } from '../components/ui.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
@@ -130,9 +130,7 @@ function StudentDashboard({ student }) {
                 foot={
                   <>
                     <span>{peer.cgpa != null ? `CGPA ${peer.cgpa.toFixed(2)}` : 'CGPA —'}</span>
-                    <a className="link" href={`mailto:${peer.email}`}>
-                      Say hello
-                    </a>
+                    <ReachOut email={peer.email} subject="FYP group at PartnerLink" />
                   </>
                 }
               />
@@ -217,7 +215,7 @@ function ProfessorDashboard({ professor }) {
             </h2>
           </div>
           <div className="row-act">
-            {status === 'APPROVED' && <Button to={ROUTES.DISCOVERY}>Browse students</Button>}
+            <Button to={ROUTES.DISCOVERY}>Browse students</Button>
             <Button to={ROUTES.PROJECTS} variant="solid">
               {status === 'APPROVED' ? 'Post a project' : 'View projects'}
             </Button>

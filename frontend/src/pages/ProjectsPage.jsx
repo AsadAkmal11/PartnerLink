@@ -106,9 +106,10 @@ function ProjectForm({ initial, domains, onCancel, onSaved }) {
 }
 
 export default function ProjectsPage() {
-  const { user, professor, refresh } = useAuth();
+  const { user, professor, student, refresh } = useAuth();
   const [params] = useSearchParams();
   const isFaculty = user?.role === 'professor';
+  const isStudent = user?.role === 'student';
   const canPost = isFaculty && professor?.approval_status === 'APPROVED';
 
   const [view, setView] = useState(isFaculty ? 'mine' : 'all');
@@ -150,6 +151,7 @@ export default function ProjectsPage() {
   async function act(project, fn) {
     setBusyId(project.id);
     setNotice('');
+    setError('');
     try {
       await fn();
       await Promise.all([load(), refresh()]);
@@ -159,6 +161,11 @@ export default function ProjectsPage() {
       setBusyId('');
     }
   }
+
+  const shown =
+    view === 'joined' && projects
+      ? projects.filter((p) => p.members?.some((m) => m.id === student?.id))
+      : projects;
 
   const toEditForm = (p) => ({
     id: p.id,
@@ -174,7 +181,7 @@ export default function ProjectsPage() {
       <PageHead label="03 — Projects" title="On offer.">
         {isFaculty
           ? 'Post the FYP projects you want to supervise. Students see every open project from approved faculty and can reach out directly.'
-          : 'FYP projects faculty are offering right now. Find one that fits your group and contact the supervisor.'}
+          : 'FYP projects faculty are offering right now. Join the ones you are interested in, or reach out to the supervisor first.'}
       </PageHead>
 
       {isFaculty && !canPost && (
@@ -223,11 +230,21 @@ export default function ProjectsPage() {
               { value: 'all', label: 'All open' },
             ]}
           />
+        ) : isStudent ? (
+          <Segmented
+            label="Which projects"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'all', label: 'All open' },
+              { value: 'joined', label: 'Joined' },
+            ]}
+          />
         ) : (
           <span />
         )}
         <p className="label" aria-live="polite">
-          {projects ? `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}` : 'Loading…'}
+          {shown ? `${shown.length} ${shown.length === 1 ? 'project' : 'projects'}` : 'Loading…'}
         </p>
       </div>
 
@@ -248,15 +265,19 @@ export default function ProjectsPage() {
           </p>
         )}
         {error && <p className="err">{error}</p>}
-        {projects === null && <p className="loading">Loading projects</p>}
-        {projects?.length === 0 && !error && (
+        {shown === null && <p className="loading">Loading projects</p>}
+        {shown?.length === 0 && !error && (
           <p className="empty">
-            {view === 'mine' ? 'You have not posted any projects yet.' : 'No open projects match these filters.'}
+            {view === 'mine'
+              ? 'You have not posted any projects yet.'
+              : view === 'joined'
+                ? 'You have not joined any projects yet.'
+                : 'No open projects match these filters.'}
           </p>
         )}
-        {projects?.length > 0 && (
+        {shown?.length > 0 && (
           <ul className="grid-3" key={view}>
-            {projects.map((p, i) => {
+            {shown.map((p, i) => {
               const owner = isFaculty && professor?.id === p.professor.id;
               return (
                 <ProjectCard
@@ -265,6 +286,20 @@ export default function ProjectsPage() {
                   index={i}
                   owner={owner}
                   busy={busyId === p.id}
+                  studentId={student?.id}
+                  canJoin={isStudent}
+                  onJoin={(proj) =>
+                    act(proj, async () => {
+                      await api.joinProject(proj.id);
+                      setNotice(`You joined “${proj.title}”.`);
+                    })
+                  }
+                  onLeave={(proj) =>
+                    act(proj, async () => {
+                      await api.leaveProject(proj.id);
+                      setNotice(`You left “${proj.title}”.`);
+                    })
+                  }
                   onEdit={(proj) => {
                     setNotice('');
                     setEditing(toEditForm(proj));

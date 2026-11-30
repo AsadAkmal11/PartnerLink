@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Field, PageHead, PersonCard, Segmented } from '../components/ui.jsx';
+import { Field, PageHead, PersonCard, ReachOut, Segmented } from '../components/ui.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
 import { ROUTES } from '../routes/paths.js';
 
 export default function DiscoveryPage() {
-  const { user, professor } = useAuth();
+  const { user } = useAuth();
   const isFaculty = user?.role === 'professor';
-  const pendingFaculty = isFaculty && professor?.approval_status !== 'APPROVED';
-  const [tab, setTab] = useState(pendingFaculty ? 'faculty' : 'students');
+  const [tab, setTab] = useState('students');
   const [search, setSearch] = useState('');
   const [skill, setSkill] = useState('');
   const [domain, setDomain] = useState('');
@@ -24,10 +23,6 @@ export default function DiscoveryPage() {
       setError('');
       try {
         if (tab === 'students') {
-          if (pendingFaculty) {
-            if (!cancelled) setStudents([]);
-            return;
-          }
           const data = await api.students({ search, skill, domain });
           if (!cancelled) setStudents(data);
         } else {
@@ -45,7 +40,7 @@ export default function DiscoveryPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [tab, search, skill, domain, pendingFaculty]);
+  }, [tab, search, skill, domain]);
 
   const list = tab === 'students' ? students : professors;
 
@@ -88,10 +83,7 @@ export default function DiscoveryPage() {
 
       <section className="section">
         {error && <p className="err">{error}</p>}
-        {tab === 'students' && pendingFaculty && (
-          <p className="empty">You can browse student profiles once an admin approves your faculty account.</p>
-        )}
-        {!loading && !error && list.length === 0 && !(tab === 'students' && pendingFaculty) && (
+        {!loading && !error && list.length === 0 && (
           <p className="empty">
             {tab === 'students' ? 'No students match these filters.' : 'No approved faculty match these filters.'}
           </p>
@@ -110,12 +102,7 @@ export default function DiscoveryPage() {
                   foot={
                     <>
                       <span>{s.cgpa != null ? `CGPA ${s.cgpa.toFixed(2)}` : 'CGPA —'}</span>
-                      <a
-                        className="link"
-                        href={`mailto:${s.email}${isFaculty ? `?subject=${encodeURIComponent('FYP project opportunity')}` : ''}`}
-                      >
-                        {isFaculty ? 'Invite to project' : 'Say hello'}
-                      </a>
+                      <ReachOut email={s.email} subject={isFaculty ? 'FYP project opportunity' : 'FYP group at PartnerLink'} />
                     </>
                   }
                 />
@@ -133,9 +120,7 @@ export default function DiscoveryPage() {
                   foot={
                     <>
                       <span>Approved faculty</span>
-                      <a className="link" href={`mailto:${p.email}`}>
-                        Contact
-                      </a>
+                      <ReachOut email={p.email} subject="FYP supervision" />
                     </>
                   }
                 />

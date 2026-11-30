@@ -3,14 +3,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
-from app.deps import get_current_user, is_approved_professor, load_professor
+from app.deps import get_current_user, is_approved_professor, load_professor, load_student
 from app.models import (
     ApprovalStatus,
     Domain,
     Professor,
     Project,
     ProjectDomain,
+    ProjectMember,
     ProjectStatus,
+    Student,
     User,
     UserRole,
 )
@@ -25,6 +27,7 @@ def _project_query():
         selectinload(Project.domains).selectinload(ProjectDomain.domain),
         selectinload(Project.professor).selectinload(Professor.user),
         selectinload(Project.professor).selectinload(Professor.approval),
+        selectinload(Project.members).selectinload(ProjectMember.student).selectinload(Student.user),
     )
 
 
@@ -157,3 +160,50 @@ def delete_project(
     db.delete(project)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def _require_student(db: Session, user: User) -> Student:
+    if user.role != UserRole.student:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only students can join projects")
+    student = load_student(db, user.id)
+    if not student:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student profile not found")
+    return student
+
+
+@router.post("/{project_id}/join", response_model=ProjectOut)
+def join_project(
+    project_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    student = _require_student(db, user)
+    project = _get_project(db, project_id)
+    approved = bool(project.professor.approval and project.professor.approval.status == ApprovalStatus.APPROVED)
+    if not approved or project.status != ProjectStatus.OPEN:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This project is not open for new members")
+    if any(m.student_id == student.id for m in project.members):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="You have already joined this project")
+    if len(project.members) >= project.team_size:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This project's team is already full")
+    project.members.append(ProjectMember(student_id=student.id))
+    db.commit()
+    db.expire_all()
+    return project_out(_get_project(db, project.id))
+
+
+@router.delete("/{project_id}/join", response_model=ProjectOut)
+def leave_project(
+    project_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    student = _require_student(db, user)
+    project = _get_project(db, project_id)
+    membership = next((m for m in project.members if m.student_id == student.id), None)
+    if not membership:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="You are not a member of this project")
+    project.members.remove(membership)
+    db.commit()
+    db.expire_all()
+    return project_out(_get_project(db, project.id))

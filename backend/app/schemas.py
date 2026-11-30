@@ -78,6 +78,13 @@ class ProjectProfessorOut(BaseModel):
     department: str
 
 
+class ProjectMemberOut(BaseModel):
+    id: str
+    name: str
+    email: EmailStr
+    program: str | None = None
+
+
 class ProjectOut(BaseModel):
     id: str
     title: str
@@ -87,6 +94,7 @@ class ProjectOut(BaseModel):
     domains: list[DomainOut]
     skills: list[DomainOut]
     professor: ProjectProfessorOut
+    members: list[ProjectMemberOut] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 

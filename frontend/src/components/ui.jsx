@@ -77,6 +77,29 @@ export function Button({ to, href, variant, size, block, className = '', childre
   );
 }
 
+/** Gmail compose URL addressed to `email`, optionally with a subject. */
+export function gmailHref(email, subject) {
+  const q = new URLSearchParams({ view: 'cm', fs: '1', to: email });
+  if (subject) q.set('su', subject);
+  return `https://mail.google.com/mail/?${q.toString()}`;
+}
+
+/** "Reach out" link that opens a Gmail compose window in a new tab. `as="button"` styles it as a pill. */
+export function ReachOut({ email, subject, as, variant, size = 'sm', className = 'link', children = 'Reach out' }) {
+  const href = gmailHref(email, subject);
+  if (as === 'button')
+    return (
+      <Button href={href} variant={variant} size={size} target="_blank" rel="noopener noreferrer">
+        {children}
+      </Button>
+    );
+  return (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
 export function Field({ label, children }) {
   return (
     <label className="field">

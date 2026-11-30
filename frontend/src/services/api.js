@@ -117,6 +117,8 @@ export const api = {
   updateProject: (id, payload) =>
     apiFetch(`/api/projects/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   deleteProject: (id) => apiFetch(`/api/projects/${id}`, { method: 'DELETE' }),
+  joinProject: (id) => apiFetch(`/api/projects/${id}/join`, { method: 'POST' }),
+  leaveProject: (id) => apiFetch(`/api/projects/${id}/join`, { method: 'DELETE' }),
   recommendations: (limit = 12) => apiFetch(`/api/matches/recommendations?limit=${limit}`),
   approvals: (status) =>
     apiFetch(`/api/admin/approvals${status ? `?status=${encodeURIComponent(status)}` : ''}`),

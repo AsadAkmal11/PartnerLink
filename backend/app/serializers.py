@@ -2,6 +2,7 @@ from app.models import ApprovalStatus, DomainLinkType, Professor, Project, Proje
 from app.schemas import (
     DomainOut,
     ProfessorProfileOut,
+    ProjectMemberOut,
     ProjectOut,
     ProjectProfessorOut,
     StudentProfileOut,
@@ -61,6 +62,16 @@ def project_out(project: Project) -> ProjectOut:
             email=prof.user.email,
             department=prof.department,
         ),
+        members=[
+            ProjectMemberOut(
+                id=m.student.id,
+                name=m.student.user.name,
+                email=m.student.user.email,
+                program=m.student.program,
+            )
+            for m in project.members
+            if m.student is not None
+        ],
         created_at=project.created_at,
         updated_at=project.updated_at,
     )

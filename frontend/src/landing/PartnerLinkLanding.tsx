@@ -50,14 +50,14 @@ const FONT_HREF =
   "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;500;700&display=swap"
 
 const DEFAULT_CREW: OverprintCollaborator[] = [
-  { name: "Ayesha", color: "#F2308F" },
-  { name: "Hamza", color: "#1D63E0" },
-  { name: "Zainab", color: "#F2611A" },
-  { name: "Usman", color: "#00968C" },
-  { name: "Mahnoor", color: "#7650F5" },
-  { name: "Danish", color: "#F0B800", ink: "#17161B" },
-  { name: "Fatima", color: "#1F9A45" },
-  { name: "Saad", color: "#DC2E25" },
+  { name: "Zawar", color: "#F2308F" },
+  { name: "Haris", color: "#1D63E0" },
+  { name: "Rafay", color: "#F2611A" },
+  { name: "Asad", color: "#00968C" },
+  { name: "Mohsin", color: "#7650F5" },
+  { name: "Hamza", color: "#F0B800", ink: "#17161B" },
+  { name: "Hassan", color: "#1F9A45" },
+  { name: "Taha", color: "#DC2E25" },
 ]
 
 const DEFAULT_SPEAKERS: OverprintSpeaker[] = [
@@ -747,7 +747,7 @@ export default function OverprintSwarmTemplate({
                   <text><textPath href="#ov-ring-path" textLength="568">SKILLS · INTERESTS · DOMAINS · CGPA · FACULTY · ONE TEAM ·</textPath></text>
                 </svg>
               </span>
-              <span className="ov-art-date" data-k="date"><b>FYP</b><b>GIKI</b></span>
+              <span className="ov-art-date" data-k="date"><b>PARTNER</b><b>LINK</b></span>
             </div>
           </div>
 
@@ -845,27 +845,6 @@ export default function OverprintSwarmTemplate({
           </ol>
         </div>
         <Hands crew={crew} ids={ids(4, 5)} />
-      </section>
-
-      {/* ---- passes: drawn with the marquee, priced, stamped ---- */}
-      <section className="ov-stage ov-sec ov-passes" id="passes" data-stage="passes" aria-labelledby="ov-pass-h">
-        <i className="ov-rule" data-k="rule" aria-hidden="true" />
-        <div className="ov-sec-head">
-          <p className="ov-label" data-calm><Ty k="label">04 — Roles</Ty></p>
-          <h2 className="ov-h2" id="ov-pass-h" data-calm><Ty block k="h2">Pick a role, bring a friend</Ty></h2>
-        </div>
-        <ul className="ov-pass-grid">
-          {passes.map((p) => (
-            <li key={p.name} className={"ov-pass" + (p.featured ? " ov-pass-f" : "")} data-k="pass-card" data-calm>
-              <span className="ov-pass-top" data-k="pass-in"><b>{p.name}</b><span>{p.note}</span></span>
-              <Ty className="ov-pass-price" k="price">{p.price}</Ty>
-              <ul className="ov-perks" data-k="pass-in">{p.perks.map((k) => <li key={k}>{k}</li>)}</ul>
-              <a className={"ov-btn" + (p.featured ? " ov-btn-solid" : "")} href={p.href ?? "mailto:" + email + "?subject=" + encodeURIComponent(p.name)} data-k="pass-in">{p.cta ?? "Join as " + p.name.toLowerCase()}</a>
-              {p.stamp && <span className="ov-stamp" data-k="stamp">{p.stamp}</span>}
-            </li>
-          ))}
-        </ul>
-        <Hands crew={crew} ids={ids(3, 2)} />
       </section>
 
       {/* ---- finale: the swarm fetches the letters, then rests on the credits ---- */}
@@ -1258,7 +1237,7 @@ const CSS = `
 .ov-ring{position:absolute;inset:-3%;color:var(--ov-ink)}
 .ov-ring svg{display:block;width:100%;height:100%;overflow:visible}
 .ov-ring text{font:500 7.4px var(--ov-mono);fill:currentColor;letter-spacing:.5px}
-.ov-art-date{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;justify-items:center;font-weight:900;font-stretch:125%;line-height:.9;color:var(--ov-paper);font-size:clamp(20px,3cqi,46px);text-align:center;mix-blend-mode:normal}
+.ov-art-date{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;justify-items:center;font-weight:900;font-stretch:125%;line-height:.9;color:var(--ov-paper);font-size:clamp(16px,2.3cqi,34px);text-align:center;mix-blend-mode:normal}
 .ov-art-date b{display:block}
 .ov-colo{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:14px;border-top:1px solid var(--ov-line);font:500 11.5px/1.3 var(--ov-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ov-mute);position:relative;z-index:3}
 .ov-colo-inks{display:inline-flex;align-items:center;gap:8px}

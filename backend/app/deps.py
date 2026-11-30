@@ -10,6 +10,7 @@ from app.models import (
     ProfessorDomain,
     Project,
     ProjectDomain,
+    ProjectMember,
     Student,
     StudentDomain,
     User,
@@ -78,6 +79,7 @@ def professor_project_options():
     return (
         projects.selectinload(Project.domains).selectinload(ProjectDomain.domain),
         projects.selectinload(Project.professor).selectinload(Professor.user),
+        projects.selectinload(Project.members).selectinload(ProjectMember.student).selectinload(Student.user),
     )
 
 
@@ -92,10 +94,5 @@ def require_directory_access(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> User:
-    """Students and admins can browse; faculty can once an admin has approved them."""
-    if user.role == UserRole.professor and not is_approved_professor(db, user):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Faculty can browse students once an admin approves their account",
-        )
+    """Every signed-in user (students, faculty and admins) can browse the student directory."""
     return user
