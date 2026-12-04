@@ -69,7 +69,7 @@ export default function DiscoveryPage() {
 
       <div className="filters rise" style={{ '--d': 180 }}>
         <Field label="Search">
-          <input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or program" />
+          <input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tab === 'students' ? 'Name or program' : 'Name, email or department'} />
         </Field>
         {tab === 'students' && (
           <Field label="Skill">

@@ -306,10 +306,18 @@ export default function ProjectsPage() {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   onToggle={(proj) =>
-                    act(proj, () => api.updateProject(proj.id, { status: proj.status === 'OPEN' ? 'CLOSED' : 'OPEN' }))
+                    act(proj, async () => {
+                      const closing = proj.status === 'OPEN';
+                      await api.updateProject(proj.id, { status: closing ? 'CLOSED' : 'OPEN' });
+                      setNotice(closing ? `Closed “${proj.title}”. Students can no longer join.` : `Reopened “${proj.title}”.`);
+                    })
                   }
                   onDelete={(proj) => {
-                    if (window.confirm(`Delete “${proj.title}”? This cannot be undone.`)) act(proj, () => api.deleteProject(proj.id));
+                    if (window.confirm(`Delete “${proj.title}”? Its team list is removed too. This cannot be undone.`))
+                      act(proj, async () => {
+                        await api.deleteProject(proj.id);
+                        setNotice(`Deleted “${proj.title}”.`);
+                      });
                   }}
                 />
               );

@@ -10,6 +10,8 @@ export default function AdminApprovalsPage() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
+  const [notice, setNotice] = useState('');
+  const [notes, setNotes] = useState({});
 
   const load = useCallback(async () => {
     setError('');
@@ -25,11 +27,16 @@ export default function AdminApprovalsPage() {
     load();
   }, [load]);
 
-  async function act(id, action) {
-    setBusyId(id);
+  async function act(row, action) {
+    setBusyId(row.id);
+    setNotice('');
+    setError('');
+    const note = notes[row.id]?.trim() || undefined;
     try {
-      if (action === 'approve') await api.approve(id);
-      else await api.reject(id, 'Rejected by admin');
+      if (action === 'approve') await api.approve(row.id, note);
+      else await api.reject(row.id, note);
+      setNotes((n) => ({ ...n, [row.id]: '' }));
+      setNotice(`${action === 'approve' ? 'Approved' : 'Rejected'} ${row.professor_name}.`);
       await load();
     } catch (err) {
       setError(err.message);
@@ -41,7 +48,7 @@ export default function AdminApprovalsPage() {
   return (
     <>
       <PageHead label="05 — Approvals" title="Faculty desk.">
-        Audit-backed workflow: every decision stores who acted and when. Students only see approved faculty.
+        The latest decision on each request is stored with who acted and when. Students only see approved faculty.
       </PageHead>
 
       <div className="section-head rise" style={{ '--d': 140 }}>
@@ -59,6 +66,11 @@ export default function AdminApprovalsPage() {
         <p className="label">{rows ? `${rows.length} requests` : 'Loading…'}</p>
       </div>
 
+      {notice && (
+        <p className="ok" role="status" style={{ marginBottom: 20 }}>
+          {notice}
+        </p>
+      )}
       {error && <p className="err">{error}</p>}
       {rows === null && <p className="loading">Loading requests</p>}
       {rows?.length === 0 && <p className="empty">No requests in this filter.</p>}
@@ -90,16 +102,27 @@ export default function AdminApprovalsPage() {
               </div>
               <div className="row-r">
                 <Stamp status={row.status} />
-                {row.status === 'PENDING' && (
-                  <div className="row-act">
-                    <Button size="sm" variant="solid" disabled={busyId === row.id} onClick={() => act(row.id, 'approve')}>
+                <input
+                  className="input"
+                  style={{ maxWidth: 260 }}
+                  aria-label={`Optional note for ${row.professor_name}`}
+                  placeholder="Optional note"
+                  maxLength={500}
+                  value={notes[row.id] || ''}
+                  onChange={(e) => setNotes((n) => ({ ...n, [row.id]: e.target.value }))}
+                />
+                <div className="row-act">
+                  {row.status !== 'APPROVED' && (
+                    <Button size="sm" variant="solid" disabled={busyId === row.id} onClick={() => act(row, 'approve')}>
                       Approve
                     </Button>
-                    <Button size="sm" disabled={busyId === row.id} onClick={() => act(row.id, 'reject')}>
+                  )}
+                  {row.status !== 'REJECTED' && (
+                    <Button size="sm" disabled={busyId === row.id} onClick={() => act(row, 'reject')}>
                       Reject
                     </Button>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </li>
           ))}

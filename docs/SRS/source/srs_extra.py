@@ -147,7 +147,7 @@ USE_CASES = [
                "System records the decision and returns the updated request.",
                "The faculty member is listed (approved) or unlisted (rejected) at once."],
          ext=["3a. Unknown request: 404.", "1a. Revisiting a decision: the administrator changes it the same way."],
-         special="Every decision records the administrator and the time.", reqs="REQ-APR-03 to REQ-APR-08"),
+         special="The latest decision on each request records the administrator and the time.", reqs="REQ-APR-03 to REQ-APR-08"),
     dict(id="UC-16", name="Delete My Account", actor="Student or faculty member",
          stake=["User: wants their data removed.", "Team members: lose a member or project."],
          pre="The user is signed in.", post="The account and everything that belongs to it are deleted; the user "
@@ -231,7 +231,7 @@ TBD_RESOLUTIONS = [
     ("TBD-13", "Hosting approval and institutional owner", "Hosted on Vercel and Neon; an owner is needed for "
                                                            "continued operation (Section 6.4)."),
     ("TBD-14", "How to request a faculty account", "Decided: role selector at registration (REQ-AUTH-01)."),
-    ("TBD-15", "Password policy", "Decided: at least 6 characters (REQ-AUTH-05)."),
+    ("TBD-15", "Password policy", "Decided: at least 8 characters at registration (REQ-AUTH-05)."),
     ("TBD-16", "Session timeout", "Decided: tokens expire after 7 days (REQ-AUTH-11)."),
     ("TBD-17", "Link expiry periods", "Not applicable: no emailed links in Release 1.0."),
     ("TBD-18", "How interests are stored", "Decided: desired research domains as typed links (REQ-PRF-03)."),
@@ -287,7 +287,7 @@ DATA_DICT = [
 
 VALIDATION = [
     ("Email", "Ends with @giki.edu.pk; unique", "400 domain message / 409 Email already registered"),
-    ("Password", "At least 6 characters", "422 with the field name"),
+    ("Password", "At least 8 characters at registration", "422 with the field name"),
     ("Name", "2 to 120 characters", "422 with the field name"),
     ("Department", "2 to 160 characters (professor)", "422 with the field name"),
     ("CGPA", "0.00 to 4.00, optional", "422 with the field name"),

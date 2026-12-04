@@ -97,7 +97,7 @@ export default function ProjectCard({
                   </Button>
                 ) : (
                   <Button size="sm" variant="solid" onClick={() => onJoin(project)} disabled={busy || full || closed}>
-                    {busy ? 'Joining…' : full ? 'Team full' : 'Join project'}
+                    {busy ? 'Joining…' : full || closed ? 'Team full' : 'Join project'}
                   </Button>
                 ))}
               <ReachOut

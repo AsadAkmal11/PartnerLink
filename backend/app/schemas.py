@@ -52,7 +52,7 @@ class LoginRequest(BaseModel):
 class StudentRegisterRequest(AvatarMixin):
     name: str = Field(min_length=2, max_length=120)
     email: EmailStr
-    password: str = Field(min_length=6)
+    password: str = Field(min_length=8)
     program: str | None = None
     cgpa: float | None = Field(default=None, ge=0, le=4)
 
@@ -60,7 +60,7 @@ class StudentRegisterRequest(AvatarMixin):
 class ProfessorRegisterRequest(AvatarMixin):
     name: str = Field(min_length=2, max_length=120)
     email: EmailStr
-    password: str = Field(min_length=6)
+    password: str = Field(min_length=8)
     department: str = Field(min_length=2, max_length=160)
     domain_ids: list[str] = Field(default_factory=list)
 

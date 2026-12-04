@@ -21,7 +21,7 @@ function StudentDashboard({ student }) {
 
   useEffect(() => {
     api
-      .recommendations(9)
+      .recommendations(12)
       .then(setRecs)
       .catch((err) => {
         setError(err.message);
@@ -38,6 +38,9 @@ function StudentDashboard({ student }) {
         Ranked teammates from skill overlap, shared research domains and CGPA fit. Scores refresh every time a
         profile changes.
       </PageHead>
+      <p className="muted rise" style={{ '--d': 120, marginTop: -12, marginBottom: 28, fontSize: 15 }}>
+        Match scores are a guide for choosing teammates, not a measure of anyone's ability.
+      </p>
 
       <div className="stats rise" style={{ '--d': 160 }}>
         <div className="stat">
@@ -168,7 +171,9 @@ function ProfessorDashboard({ professor }) {
   const open = (professor?.projects ?? []).filter((p) => p.status === 'OPEN');
   const copy = {
     PENDING: 'An admin will review your registration shortly. Until then, students cannot see your listing.',
-    APPROVED: 'You are live in faculty discovery. Students looking for a supervisor in your domains can find you.',
+    APPROVED: `You are live in faculty discovery. Students looking for a supervisor in your domains can find you.${
+      professor?.approval_note ? ` Admin note: ${professor.approval_note}` : ''
+    }`,
     REJECTED: professor?.approval_note
       ? `Rejected: ${professor.approval_note}`
       : 'Your registration was rejected. Contact an admin if this is unexpected.',
@@ -223,7 +228,7 @@ function ProfessorDashboard({ professor }) {
           </div>
         </div>
         {status !== 'APPROVED' ? (
-          <p className="empty">Once an admin approves you, you can post projects and browse student profiles.</p>
+          <p className="empty">You can browse student profiles now. Posting projects opens once an admin approves your account.</p>
         ) : open.length === 0 ? (
           <p className="empty">Post the projects you want to supervise — they appear on your faculty card and the Projects page.</p>
         ) : (
@@ -251,8 +256,8 @@ function AdminDashboard() {
   return (
     <>
       <PageHead label="01 — Admin workspace" title="Moderator desk.">
-        Review faculty registrations and keep the directory trustworthy. Every decision is stored with who acted and
-        when.
+        Review faculty registrations and keep the directory trustworthy. The latest decision on each request is stored
+        with who acted and when.
       </PageHead>
       <div className="grid-2">
         <div className="card card-pink rise" style={{ '--d': 160 }}>

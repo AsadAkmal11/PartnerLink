@@ -113,7 +113,7 @@ FEATURES = [
              "registered).", ["DE-API-01", "DE-DB-01"], ["SRC-02"], "T"),
             ("The system shall store email addresses in lower case and compare them without regard to case.",
              ["DE-API-01", "DE-DB-01"], ["SRC-02"], "T"),
-            ("The system shall require a password of at least 6 characters.", ["DE-UI-03", "DE-SVC-04"],
+            ("The system shall require a password of at least 8 characters when an account is registered.", ["DE-UI-03", "DE-SVC-04"],
              ["SRC-02"], "T"),
             ("The system shall store passwords only as salted bcrypt hashes and shall never return a password or "
              "hash in any response.", ["DE-SVC-01", "DE-SVC-05", "DE-DB-01"], ["SRC-02"], "T, I"),
@@ -260,7 +260,8 @@ FEATURES = [
              ["SRC-02"], "D"),
             ("The system shall let an administrator approve or reject a request and record an optional note with "
              "the decision.", ["DE-UI-08", "DE-API-07"], ["SRC-02"], "T"),
-            ("The system shall record, for every decision, the deciding administrator, the decision time, the new "
+            ("The system shall record, for the latest decision on each request, the deciding administrator, the "
+             "decision time, the new "
              "status and the note.", ["DE-API-07", "DE-DB-07"], ["SRC-02"], "T"),
             ("The system shall let an administrator change an earlier decision, from approved to rejected or from "
              "rejected to approved.", ["DE-API-07"], ["SRC-06"], "T"),
@@ -724,7 +725,7 @@ BUSINESS_RULES = [
     "A professor is pending until an administrator approves them. Only approved faculty are listed to students and "
     "only approved faculty may post projects.",
     "Every faculty member may browse the student directory.",
-    "Only administrators approve or reject faculty, and every decision records the administrator, time and note.",
+    "Only administrators approve or reject faculty, and the latest decision on each request records the administrator, time and note.",
     "Only the owner of a project, or an administrator, may change or delete it.",
     "A student may join an open project of an approved supervisor while the team has a free place, and may leave at "
     "any time. A project never has more members than its team size.",

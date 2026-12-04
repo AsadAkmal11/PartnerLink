@@ -63,7 +63,6 @@ export default function LoginPage() {
             className="input"
             type="password"
             required
-            minLength={6}
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -83,18 +82,18 @@ export default function LoginPage() {
             Create an account
           </Link>
         </p>
-        <div className="demo">
-          <span>Demo accounts</span>
-          {/* The admin login only exists with this password on a local dev database. */}
-          {import.meta.env.DEV && (
+        {/* Demo accounts are listed in the README; they only show here on a local dev build. */}
+        {import.meta.env.DEV && (
+          <div className="demo">
+            <span>Demo accounts</span>
             <span>
               <b>admin@giki.edu.pk</b> / admin123
             </span>
-          )}
-          <span>
-            <b>aria.noor@giki.edu.pk</b> / student123
-          </span>
-        </div>
+            <span>
+              <b>aria.noor@giki.edu.pk</b> / student123
+            </span>
+          </div>
+        )}
       </form>
     </div>
   );

@@ -243,7 +243,7 @@
 <Normal> REQ-1:	The system shall allow a visitor to register either as a student or as a professor.
 <Normal> REQ-2:	The system shall accept registration only from email addresses in the configured GIKI domain (giki.edu.pk by default), and shall reject any other address.
 <Normal> REQ-3:	The system shall reject a registration that uses an email address that is already registered.
-<Normal> REQ-4:	The system shall require a password of at least 6 characters.
+<Normal> REQ-4:	The system shall require a password of at least 8 characters when an account is registered.
 <Normal> REQ-5:	The system shall store passwords only as salted bcrypt hashes and shall never return them in a response.
 <Normal> REQ-6:	The system shall require a full name for every registration; a student may also give a program and a CGPA between 0.00 and 4.00, and a professor shall give a department and may select research domains.
 <Normal> REQ-7:	The system shall allow a registered user to sign in with their email address and password and shall then issue a session token signed with the server secret and valid for 7 days.
@@ -296,7 +296,7 @@
 <Heading 3> 4.4.3	Functional Requirements
 <Normal> REQ-24:	The system shall provide administrators with an approval queue that can be filtered by status: pending, approved, rejected or all.
 <Normal> REQ-25:	The system shall allow an administrator to approve or reject a faculty request and to record an optional note with the decision.
-<Normal> REQ-26:	The system shall record, for every decision, the deciding administrator, the decision time, the new status and the note.
+<Normal> REQ-26:	The system shall record, for the latest decision on each request, the deciding administrator, the decision time, the new status and the note.
 <Normal> REQ-27:	The system shall allow an administrator to change an earlier decision, from approved to rejected or from rejected to approved.
 <Normal> REQ-28:	The system shall allow only administrators to view the approval queue and to approve or reject requests.
 <Normal> REQ-29:	The system shall apply a decision immediately: an approved faculty member is listed to students and may post projects; a rejected one is unlisted and their projects are hidden from students.
@@ -453,7 +453,7 @@
 <Heading 2> 5.3	Security Requirements
 <List Bullet> All traffic uses HTTPS in production (provided by Vercel).
 <List Bullet> Registration will be limited to GIKI email addresses (REQ-2).
-<List Bullet> Passwords sill be stored only as salted bcrypt hashes (REQ-5) and shall have at least 6 characters (REQ-4).
+<List Bullet> Passwords sill be stored only as salted bcrypt hashes (REQ-5) and shall have at least 8 characters at registration (REQ-4).
 <List Bullet> Session tokens should be signed with a secret configured on the server and will expire after 7 days; a hosted deployment refuses to run with the development secret (REQ-79).
 <List Bullet> Access will follow least privilege by role. Only administrators decide approvals (REQ-28), only owners change projects (REQ-49), only students join projects (REQ-59) and only the account holder deletes an account (REQ-68).
 <List Bullet> Administrator accounts shall be created only by the system operator, and their password shall exist only as an environment variable (REQ-11, REQ-80).
@@ -473,7 +473,7 @@
 <List Bullet> A user cannot choose or change a role beyond student or professor at registration. Administrator accounts are created by the system operator.
 <List Bullet> A professor is pending until an administrator approves them. Only approved faculty are listed to students and only approved faculty may post projects.
 <List Bullet> Every faculty member may browse the student directory.
-<List Bullet> Only administrators approve or reject faculty, and every decision records the administrator, time and note.
+<List Bullet> Only administrators approve or reject faculty, and the latest decision on each request records the administrator, time and note.
 <List Bullet> Only the owner of a project, or an administrator, may change or delete it.
 <List Bullet> A student may join an open project of an approved supervisor while the team has a free place, and may leave at any time. A project never has more members than its team size.
 <List Bullet> A user may edit and delete only their own profile and account.

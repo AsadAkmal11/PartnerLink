@@ -37,7 +37,7 @@ export async function apiFetch(path, options = {}) {
     response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
   } catch {
     const error = new Error(
-      'Cannot reach the PartnerLink API. Make sure the backend is running (cd backend && npm run dev).',
+      'Cannot reach the PartnerLink service. Please try again shortly.',
     );
     error.status = 0;
     throw error;
@@ -46,7 +46,7 @@ export async function apiFetch(path, options = {}) {
   // The proxy answers 502/503/504 when the backend is down.
   if ([502, 503, 504].includes(response.status)) {
     const error = new Error(
-      'The PartnerLink API is not responding. Make sure the backend is running on port 4000.',
+      'The PartnerLink service is not responding. Please try again shortly.',
     );
     error.status = response.status;
     throw error;
@@ -56,7 +56,7 @@ export async function apiFetch(path, options = {}) {
     const body = await response.json().catch(() => null);
     if (body === null && response.status >= 500) {
       const error = new Error(
-        'The PartnerLink API is not responding. Make sure the backend is running on port 4000.',
+        'The PartnerLink service is not responding. Please try again shortly.',
       );
       error.status = response.status;
       throw error;

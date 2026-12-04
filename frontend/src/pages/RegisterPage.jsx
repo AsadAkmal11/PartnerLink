@@ -140,12 +140,12 @@ export default function RegisterPage() {
             placeholder="you@giki.edu.pk"
           />
         </Field>
-        <Field label="Password · 6+ characters">
+        <Field label="Password · 8+ characters">
           <input
             className="input"
             type="password"
             required
-            minLength={6}
+            minLength={8}
             autoComplete="new-password"
             value={form.password}
             onChange={(e) => update('password', e.target.value)}

@@ -82,7 +82,7 @@ const DEFAULT_SESSIONS: OverprintSession[] = [
 const DEFAULT_PASSES: OverprintPass[] = [
   { name: "Professor", price: "Free", note: "Pending until approved", perks: ["Add your research domains", "Admin-verified listing", "Get found by strong groups"], href: "/register?role=professor", cta: "Join as faculty" },
   { name: "Student", price: "Free", note: "Any GIKI undergrad", perks: ["Ranked teammate matches", "Peer and faculty directory", "Profile built in minutes"], featured: true, stamp: "FYP groups are forming now", href: "/register", cta: "Join as student" },
-  { name: "Admin", price: "Invite", note: "Moderators only", perks: ["Review faculty sign-ups", "Approve or reject in one click", "Every decision audit-logged"], href: "/login", cta: "Sign in as admin" },
+  { name: "Admin", price: "Invite", note: "Moderators only", perks: ["Review faculty sign-ups", "Approve or reject in one click", "Latest decision logged with who and when"], href: "/login", cta: "Sign in as admin" },
 ]
 
 const INKS = [
