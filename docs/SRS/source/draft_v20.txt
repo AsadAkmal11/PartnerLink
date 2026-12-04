@@ -1,0 +1,634 @@
+<Normal> Software Requirements
+<Normal> Specification
+<Normal> for
+<Normal> PartnerLink
+<Normal> Version 2.0 (Final)
+<Normal> Prepared by Group 5
+<Normal> Abdul Rafay (2024017)
+<Normal> Haris Farooq (2024395)
+<Normal> Asad Akmal (2024355)
+<Normal> Zawar Fahim (2024494)
+<Normal> Ghulam Ishaq Khan Institute of Engineering Sciences and Technology
+<Normal> Faculty of Computer Science and Engineering
+<Normal> 30 November 2026
+<Normal> Copyright © 1999 by Karl E. Wiegers. Permission is granted to use, modify, and distribute this document.
+<Normal> Table of Contents
+<toc 1> 1.	Introduction	1
+<toc 2> 1.1	Purpose	1
+<toc 2> 1.2	Document Conventions	1
+<toc 2> 1.3	Intended Audience and Reading Suggestions	1
+<toc 2> 1.4	Product Scope	2
+<toc 2> 1.5	References	2
+<toc 1> 2.	Overall Description	3
+<toc 2> 2.1	Product Perspective	3
+<toc 2> 2.2	Product Functions	4
+<toc 2> 2.3	User Classes and Characteristics	5
+<toc 2> 2.4	Operating Environment	6
+<toc 2> 2.5	Design and Implementation Constraints	6
+<toc 2> 2.6	User Documentation	7
+<toc 2> 2.7	Assumptions and Dependencies	7
+<toc 1> 3.	External Interface Requirements	7
+<toc 2> 3.1	User Interfaces	7
+<toc 2> 3.2	Hardware Interfaces	8
+<toc 2> 3.3	Software Interfaces	8
+<toc 2> 3.4	Communications Interfaces	10
+<toc 1> 4.	System Features	10
+<toc 2> 4.1	Registration, Sign-in and Roles	10
+<toc 2> 4.2	Student Profiles	13
+<toc 2> 4.3	Faculty Profiles	14
+<toc 2> 4.4	Faculty Approval Workflow	15
+<toc 2> 4.5	Ranked Peer Recommendations	16
+<toc 2> 4.6	Searchable Directories	18
+<toc 2> 4.7	FYP Projects	18
+<toc 2> 4.8	Project Membership	19
+<toc 2> 4.9	Reach Out through Gmail	23
+<toc 2> 4.10	Profile Photos	23
+<toc 2> 4.11	Account Deletion	24
+<toc 2> 4.12	Landing Page and Responsive Interface	24
+<toc 2> 4.13	Hosted Deployment	25
+<toc 1> 5.	Other Nonfunctional Requirements	26
+<toc 2> 5.1	Performance Requirements	26
+<toc 2> 5.2	Safety Requirements	26
+<toc 2> 5.3	Security Requirements	26
+<toc 2> 5.4	Software Quality Attributes	27
+<toc 2> 5.5	Business Rules	27
+<toc 1> 6.	Other Requirements	28
+<toc 1> Appendix A: Glossary	29
+<toc 1> Appendix B: Analysis Model — Match Score Worked Example	30
+<toc 1> Appendix C: Future Enhancements	31
+<toc 1> Appendix D: Traceability Matrix	32
+<Normal> List of Figures
+<table of figures> Figure 1: System context diagram (Level-0 DFD) of PartnerLink	3
+<table of figures> Figure 2: High-level architecture (layered three-tier client–server)	4
+<table of figures> Figure 3: Use case diagram of PartnerLink	5
+<table of figures> Figure 4: Deployment diagram	6
+<table of figures> Figure 5: Component diagram	9
+<table of figures> Figure 6: Sequence diagram: student registration with profile photo	12
+<table of figures> Figure 7: Activity diagram: registration workflow	13
+<table of figures> Figure 8: Sequence diagram: faculty approval and first project posting	16
+<table of figures> Figure 9: State machine diagram: faculty account approval status	16
+<table of figures> Figure 10: Sequence diagram: a student joins a project	21
+<table of figures> Figure 11: Activity diagram: from project posting to a complete team	22
+<table of figures> Figure 12: State machine diagram: FYP project lifecycle	22
+<table of figures> Figure 13: Class diagram of the PartnerLink domain model	28
+<table of figures> Figure 14: Entity-relationship diagram of the PartnerLink database	29
+<Normal> Revision History
+[TABLE 12x4] Name | Date | Reason For Changes | Version
+   ROW: Abdul Rafay, Haris Farooq, Asad Akmal, Zawar Fahim | 15 Nov. 2026 | Initial version | 1.0
+   ROW: Group 5 | 16 Nov. 2026 | Added missing authentication, profile, approval, recommendation, directory and data model requirements; fixed internal inconsistencies; added analysis models and traceability matrix (Scope Document §11 change request) | 1.1
+   ROW: Group 5 | 16 Nov. 2026 | Changed the technology stack to a SQLite database and a Python (FastAPI) back end in place of PostgreSQL and Node.js/Express, so that no local database server is needed; restored the Other Requirements section of Version 1.0; redrew the context diagram | 1.2
+   ROW: Group 5 | 18 Nov. 2026 | Aligned Section 4.1 with the implemented sign-in: GIKI-domain check at registration, signed 7-day session tokens and a 6-character password minimum; moved email verification links, password reset and institutional OAuth to future enhancements (Appendix C) | 1.3
+   ROW: Group 5 | 20 Nov. 2026 | Added faculty-posted FYP projects (new Section 4.7: post, edit, close, reopen, delete, team size); faculty directory now shows each supervisor’s open projects | 1.4
+   ROW: Group 5 | 22 Nov. 2026 | Updated the user interface requirements after the front-end redesign (landing page, dashboard, discovery, projects, profile, approvals); moved the uncatalogued FYP Library search and the synthetic dataset to future enhancements | 1.5
+   ROW: Group 5 | 25 Nov. 2026 | Replaced the provisional score with the implemented five-factor score (Section 4.5); CGPA is now shown on profiles; aligned the data model and glossary with the implemented schema; removed the Mermaid listings and four of the five analysis models; added the worked score example (Appendix B) | 1.6
+   ROW: Group 5 | 30 Nov. 2026 | Added project membership (join and leave, team capacity), Reach out through Gmail, and student-directory access for all faculty members | 1.7
+   ROW: Group 5 | 30 Nov. 2026 | Added profile photos (required at registration), account deletion, the landing page opening frame and the phone layout requirements | 1.8
+   ROW: Group 5 | 30 Nov. 2026 | Replaced Docker local deployment with hosted deployment on Vercel and PostgreSQL (Neon); added production security requirements; added the full diagram set (Figures 1 to 14); rebuilt the traceability matrix | 1.9
+   ROW: Group 5 | 30 Nov. 2026 | Final version: closed every open TBD item, consistency review of all sections and figures, prepared for submission | 2.0
+<Heading 1> 1.	Introduction
+<Heading 2> 1.1	Purpose
+<Normal> This document specifies the software requirements for PartnerLink, Release 1.0, a web platform open only to users of the Ghulam Ishaq Khan Institute of Engineering Sciences and Technology (GIKI). PartnerLink helps students in forming Final Year Project (FYP) and find compatible partners. It helps groups to find compatible partners, discover faculty supervisors and join FYP project that faculty members offer.
+<Normal> The SRS shows complete system as it is build and deployed at the end of the Software Engineering course. Reach web application, Python (FastAPI) API, the PostgreSQL database and hosted deployment on Vercel. Appendix C contains the features that were planned in earlier versions but are not part of Release 1.0 as future enhancements. Official FYP group registration, supervisor capacity allocation and in-app messaging remain out of scope, as in the Project Scope Document [2].
+<Normal> This is Version 2.0, the final version of the SRS. It succeeds Versions 1.0 to 1.9.
+<Heading 2> 1.2	Document Conventions
+<List Bullet> Functional requirement have unique identifier of form REQ-n. The numbering is continuously through Section 4. Requirement numbers were redistributed in Version 1.9. Appendix D maps every requirement to its feature.
+<List Bullet> Requirements use the word “shall”. Statements without “shall” are explanatory.
+<List Bullet> Each system feature in Section 4 has a High, Medium or Low priority. The priority corresponds to the MoSCoW priority of the Scope Document [2]: Must is written as High, Should as Medium and Could as Low. Requirements inherit the priority of their feature.
+<List Bullet> Features are numbered F1 to F13 in this SRS. Identifiers O1 to O6 (objectives) are those of the Scope Document [2].
+<List Bullet> Names in monospace, such as project_members, are database tables or API paths. They are described in Section 6 and Appendix A.
+<List Bullet> Numbers in square brackets, such as [1], refer to the documents listed in Section 1.5.
+<List Bullet> Figures are numbered in the order they appear and are listed after the table of contents.
+<Heading 2> 1.3	Intended Audience and Reading Suggestions
+<List Bullet> Course instructor (Mr. Israr Ahmad): evaluates the project deliverables. Sections 1, 2, 4 and 5 are the most relevant.
+<List Bullet> Team Lead and Lead Developer: maintain the system. Sections 2, 3, 4 and 6 and the design figures are the most relevant.
+<List Bullet> QA Engineer: prepares and runs the acceptance tests. Sections 4 and 5 and Appendices B and D are the most relevant.
+<List Bullet> Documentation Lead: keeps this SRS consistent with the code and the user documentation. All sections are relevant.
+<List Bullet> GIKI students, faculty and administrators: Sections 1 and 2 give an overview, and Section 5.5 lists the rules that apply to each role.
+<Normal> Section 1 introduces the document. Section 2 describes the product, its architecture and its environment. Section 3 describes the external interfaces. Section 4 gives the functional requirements by feature, together with the sequence, activity and state machine diagrams that explain them. Section 5 gives the nonfunctional requirements and Section 6 the data model and other requirements. Appendix A is the glossary, Appendix B the analysis model, Appendix C the future enhancements and Appendix D the traceability matrix. All readers are advised to read Sections 1 and 2 first.
+<Heading 2> 1.4	Product Scope
+<Normal> At GIKI, students forming FYP groups mostly find partners and supervisors through people they already know, class groups and informal enquiries. PartnerLink gives them one verified place to do this. Students and faculty register with a GIKI email address and a profile photo, and build profiles of their skills, research interests and, for students, CGPA. Each student sees a list of peers ranked by a documented compatibility score. Students and faculty can browse searchable directories, and students can browse the FYP projects that approved faculty members have posted, join a project team and contact the supervisor or a teammate through Gmail with one click. A faculty account stays pending until an administrator approves it, so students only ever see verified supervisors.
+<Normal> PartnerLink supports discovery and voluntary team formation only. Official FYP registration and supervisor allocation stay with the department. The project objectives (O1 to O6) and the acceptance criteria are given in the Project Scope Document [2] and are not repeated here.
+<Heading 2> 1.5	References
+<Normal> [1] PartnerLink project team, “Feasibility Report: PartnerLink,” Group 5, Ghulam Ishaq Khan Institute of Engineering Sciences and Technology, Version 1.1, Oct. 11, 2026.
+<Normal> [2] PartnerLink project team, “Project Scope Document: PartnerLink,” Group 5, Ghulam Ishaq Khan Institute of Engineering Sciences and Technology, Version 1.0, Oct. 25, 2026.
+<Normal> [3] PartnerLink project team, “PartnerLink tentative project description,” unpublished project brief, Oct. 2026.
+<Normal> [4] Ghulam Ishaq Khan Institute, “FYP Library,” physical collection of completed Final Year Projects, consulted as a project reference source, Oct. 2026.
+<Normal> [5] PartnerLink project team, “PartnerLink,” GitHub repository. [Online]. Available: https://github.com/AsadAkmal11/PartnerLink. [Accessed: Nov. 30, 2026].
+<Normal> [6] Purdue University, “Team-Maker,” CATME SMARTER Teamwork. [Online]. Available: https://info.catme.org/features/team-maker/. [Accessed: Oct. 11, 2026].
+<Normal> [7] PartnerLink project team, “PartnerLink” (production deployment). [Online]. Available: https://partnerlink-blush.vercel.app. [Accessed: Nov. 30, 2026].
+<Normal> [8] K. E. Wiegers, Software Requirements, 3rd ed. Redmond, WA, USA: Microsoft Press, 2013 (SRS template).
+<Heading 1> 2.	Overall Description
+<Heading 2> 2.1	Product Perspective
+<Normal> PartnerLink is a original, independent web application for GIKI users only. It does not replace any existing software system. Currently students rely on personal network, class discussion groups, visiting faculty and physical FYP library [1]. The closest existing tool, CATME Team-Maker [6], is run by instructors; students cannot use it to search for peers, and it has no faculty directory or project listing [2].
+<Normal> Figure 1 is the system context diagram (Level-0 data flow diagram). It shows PartnerLink as a single process and the data that flows between it and the four external entities: students, faculty members, administrators and Gmail/Outlook. PartnerLink does not send email by itself. To reach our it opens Gmail/Outlook message window that is already addressed, and user writes and sends message in Gmail/Outlook.
+[IMAGE] style=Normal
+<Caption> Figure : System context diagram (Level-0 DFD) of PartnerLink
+<Normal> Figure 2 shows the high-level architecture. PartnerLink is a layered, three-tier client-server pattern. Presentation tier is React single page application that runs in browser. It calls the application tier, a REST API written in Python with FastAPI, over HTTPS with JSON bodies and a bearer token. The application tier holds all business rules: role checks, validation, the matching engine and the approval workflow. It reads and writes the data tier through the SQLAlchemy object-relational mapper: PostgreSQL in production and a SQLite file for local development, so no database server is needed on a developer’s laptop.
+[IMAGE] style=Normal
+<Caption> Figure : High-level architecture (layered three-tier client–server)
+<Heading 2> 2.2	Product Functions
+<Normal> PartnerLink provides the following major functions. Details are given in Section 4, and Figure 3 shows the use cases of each kind of user.
+<List Bullet> Registration restricted to GIKI email addresses, with a required profile photo, sign-in with email and password, and separate student, faculty and administrator roles (F1).
+<List Bullet> Student profiles holding program, CGPA, bio, primary research domain, skills and desired domains (F2).
+<List Bullet> Faculty profiles holding department, bio and research domains, with a visible approval status (F3).
+<List Bullet> A faculty approval workflow for administrators, recording who decided, when and why (F4).
+<List Bullet> Ranked peer recommendations from a documented five-factor compatibility score (F5).
+<List Bullet> Searchable student and approved-faculty directories with skill and research-domain filters (F6).
+<List Bullet> FYP projects that approved faculty post, edit, close, reopen and delete (F7).
+<List Bullet> Project membership: students join and leave project teams up to the team size (F8).
+<List Bullet> One-click Reach out through a pre-addressed Gmail compose window (F9).
+<List Bullet> Profile photos, shown in small form on every card (F10).
+<List Bullet> Self-service, password-confirmed account deletion (F11).
+<List Bullet> A public landing page and a layout that works on desktop and phone screens (F12).
+<List Bullet> Hosted deployment on Vercel with a PostgreSQL database (F13).
+[IMAGE] style=Normal
+<Caption> Figure : Use case diagram of PartnerLink
+<Heading 2> 2.3	User Classes and Characteristics
+<Normal> The system has three kinds of signed-in user and one kind of anonymous visitor. A user cannot grant themselves a role.
+<List Bullet> Students are primary and most vital user class. They update their profile, read matches ranked for them, browse directories and see projects, join project teams and contact other students and supervisors. They have full control over their own profile and account.
+<List Bullet> Faculty members register using their department and mention their research domains and then wait for approval. When they are approved their profile appear in the faculty section and they can now post and manage projects and see who have asked to join them. Any other faculty member regardless of their approval status can browse the student section to look for suitable students.
+<List Bullet> Administrators review faculty registrations and approve or reject them. System operator creates theirs accounts, they are not created though registration.
+<List Bullet> Visitors are users that have not yet registered. They can read the landing page and register.
+<Normal> All users are assumed to have internet access and a modern web browser on a desktop, laptop or phone. The course instructor, the project team, GIKI and the FYP Library are stakeholders of the project but not user classes of the software.
+<Heading 2> 2.4	Operating Environment
+<List Bullet> Client: current versions of Chrome, Edge, Firefox and Safari on Windows, macOS, Android and iOS with screen widths from 360 pixels upward.
+<List Bullet> Front end: React 19 with React Router 7, built with Vite 8; GSAP 3 animates the landing page.
+<List Bullet> Back end: Python 3.12, FastAPI 0.115, Pydantic 2.10, SQLAlchemy 2.0, python-jose for tokens and passlib/bcrypt for password hashing.
+<List Bullet> Database: PostgreSQL hosted by Neon in production (driver psycopg 3); SQLite for local development.
+<List Bullet> Hosting: Vercel. The built front end is served from Vercel’s edge network, and the API runs as a Python 3.12 serverless function in the Singapore region (sin1). Figure 4 shows the deployment.
+<List Bullet> Development: any Windows, macOS or Linux laptop with Node.js and Python 3.12; the API and the front end run locally with npm run dev.
+[IMAGE] style=Normal
+<Caption> Figure : Deployment diagram
+<Heading 2> 2.5	Design and Implementation Constraints
+<List Bullet> Time was limited to a 12-week plan, with features frozen at the end of Week 9 and only defect fixes after that. Changes after the freeze went through the change control of Section 6.
+<List Bullet> Planned cash spending is PKR 0. The team uses free tiers of Vercel and Neon and open-source libraries.
+<List Bullet> There are four team members, each with an assigned role.
+<List Bullet> The stack is React, Python with FastAPI, SQLAlchemy and PostgreSQL (SQLite locally), hosted on Vercel. This replaces the Node.js, Express and Docker stack planned in the Feasibility Report [1] and the Scope Document [2].
+<List Bullet> The API has to be stateless in between requests, as Vercel runs it as brief serverless functions without permanent disk. All state lives in the database. Sessions are signed tokens.
+<List Bullet> Secrets (database address, token-signing key, administrator password) must be supplied as environment variables and must never be committed to the repository.
+<List Bullet> PartnerLink has no integration with institutional academic systems. Existing FYP approval procedures stay as they are.
+<List Bullet> The product is a web application only. There are no native mobile or desktop applications; phones use the responsive web interface.
+<Heading 2> 2.6	User Documentation
+<List Bullet> The landing page explains what PartnerLink does and how it works in seven steps, from sign-up to supervisor.
+<List Bullet> Every workspace page starts with short explanation of its aim. Empty states tell the user what to do next. For example, faculty member can post projects once their account is approved.
+<List Bullet> Repository README [5] records local setup (npm run dev) and demo accounts of local database.
+<List Bullet> This SRS and the project documentation are uniform through the final demonstration.
+<Heading 2> 2.7	Assumptions and Dependencies
+<Normal> Assumptions. The team assumes that:
+<List Bullet> all GIKI student and faculty member has mail address ending in @giki.edu.pk;
+<List Bullet> users have access to internet and modern web browser;
+<List Bullet> CGPA is on a 4.0 scale.
+<Normal> Dependencies. The project depends on:
+<List Bullet> Vercel and Neon remaining available on their free plans;
+<List Bullet> Gmail’s compose URL (mail.google.com/mail/?view=cm) continuing to accept recipient and subject parameters;
+<List Bullet> an administrator being available to review faculty registrations;
+<List Bullet> open-source libraries and their licences, and the GitHub repository [5].
+<Heading 1> 3.	External Interface Requirements
+<Heading 2> 3.1	User Interfaces
+<Normal> Users connect with PartnerLink using the React web application. The interface uses a uniform visual language across pages. It contains display headings, pill-shaped buttons, cards with a coloured overprint header, and small round profile photos. It provides the following screens:
+<List Bullet> Landing page: an opening frame that says “Scroll to explore”, after which the page builds itself as the user scrolls; sections on the idea, sample matches and how it works; Get started and Sign in buttons.
+<List Bullet> Sign in and Register: role selector (student or professor), profile photo picker with preview, and the role-specific fields.
+<List Bullet> Dashboard: for students, profile statistics, a score ruler and the ranked match cards; for faculty, the approval status, their projects and shortcuts.
+<List Bullet> Discovery: student and faculty pages with search, skill and research-domain filters.
+<List Bullet> Projects: open projects using search and domain filters. For faculty, a post and edit form and My projects. For students, Join, Leave and a Joined filter.
+<List Bullet> Profile: editable profile fields, photo, skills and domains, and the Delete account section.
+<List Bullet> Approvals (administrators only): the faculty approval queue with status filter and approve/reject actions.
+<Normal> Every form validates input before sending it and shows the reason for any rejection next to the form. The interface is usable without horizontal scrolling on screens 360 pixels wide or wider (REQ-75). Landing page animation are replaced by the finished page when the user prefers reduced motion (REQ-74).
+<Heading 2> 3.2	Hardware Interfaces
+<Normal> PartnerLink does not have hardware interface. Users use it through a web browser on their own device. The server side runs on Vercel and Neon.
+<Heading 2> 3.3	Software Interfaces
+<Normal> Figure 5 illustrates the software components and the interfaces among them. The web client uses one provided interface, the REST API under /api. The API components depend on a shared persistence layer and security module. The main endpoints are listed in Table 1.
+[IMAGE] style=Normal
+<Caption> Figure : Component diagram
+<Normal> Table 1: Main API endpoints
+[TABLE 13x4] Method | Path | Who | Purpose
+   ROW: POST | /api/auth/register/student, /api/auth/register/professor | Visitor | Create an account; returns a token
+   ROW: POST | /api/auth/login | Visitor | Sign in; returns a token
+   ROW: GET / DELETE | /api/auth/me | Signed-in | Current account and profile / delete own account
+   ROW: GET / PUT | /api/profiles/student/me, /api/profiles/professor/me | Owner | Read or update own profile
+   ROW: GET | /api/students | Signed-in | Student directory with filters
+   ROW: GET | /api/professors | Signed-in | Approved-faculty directory with filters
+   ROW: GET | /api/domains | Signed-in | Skill and research-domain lists
+   ROW: GET | /api/matches/recommendations | Student | Ranked peers
+   ROW: GET / POST | /api/projects | Signed-in / approved faculty | List projects / post a project
+   ROW: PATCH / DELETE | /api/projects/{id} | Owner or admin | Edit, close, reopen or delete
+   ROW: POST / DELETE | /api/projects/{id}/join | Student | Join or leave a project
+   ROW: GET / POST | /api/admin/approvals, …/{id}/approve, …/{id}/reject | Administrator | Approval queue and decisions
+<List Bullet> PostgreSQL (Neon): production database. Reached through SQLAlchemy and psycopg 3 over TLS. It stores accounts, profiles, projects, domain links, photos, memberships, approvals and cached match scores.
+<List Bullet> SQLite: file database for local development. Created automatically on first start.
+<List Bullet> Gmail: PartnerLink opens https://mail.google.com/mail/?view=cm&fs=1&to=<email>&su=<subject> in a new tab. No data is sent to Google by PartnerLink itself.
+<List Bullet> Vercel: builds the front end, serves static files and runs api/index.py as the API function; stores the secrets as encrypted environment variables.
+<List Bullet> GitHub repository [5]: holds the source code and project artifacts.
+<Heading 2> 3.4	Communications Interfaces
+<List Bullet> All traffic between the browser and PartnerLink uses HTTPS, provided by Vercel.
+<List Bullet> The API exchanges JSON. Protected requests carry an Authorization: Bearer <token> header; the token is a JSON Web Token signed with HS256 and valid for 7 days.
+<List Bullet> Profile photos travel inside JSON as data URLs (base64 PNG, JPEG or WebP) of at most 300 KB.
+<List Bullet> The API reaches the database over TLS with the address held in the DATABASE_URL environment variable.
+<List Bullet> Email is not a PartnerLink interface: Reach out hands the user over to Gmail in a new browser tab.
+<Heading 1> 4.	System Features
+<Normal> The functional requirements are organised by system feature, F1 to F13. Each feature gives its description and priority, its stimulus/response sequences and its functional requirements. Sequence, activity and state machine diagrams are placed with the features they explain.
+<Heading 2> 4.1	Registration, Sign-in and Roles
+<Heading 3> 4.1.1	Description and Priority
+<Normal> Registration is restricted to GIKI email addresses and requires a profile photo. A visitor registers either as a student or as a professor; administrator accounts are created by the system operator. Registered users sign in with their email address and password and receive a signed session token. Figures 6 and 7 show the registration flow. (Feature F1.)
+<Normal> Priority: High (Must).
+<Heading 3> 4.1.2	Stimulus/Response Sequences
+<Normal> Stimulus: A visitor submits the registration form with a photo, a GIKI email address and a password. Response: The system checks the domain, that the address is not already registered, the password length and the photo, creates the account, and signs the user in.
+<Normal> Stimulus: A visitor submits the form without choosing a photo. Response: The form is not sent and asks for a photo.
+<Normal> Stimulus: A visitor registers with a non-GIKI address or an address that is already registered. Response: The system rejects the registration and says why.
+<Normal> Stimulus: A registered user signs in with the correct email address and password. Response: The system issues a token and opens the dashboard.
+<Normal> Stimulus: A user signs in with a wrong email address or password. Response: System rejects the sign-in with a message that does not reveal which of the two was wrong.
+<Normal> Stimulus: A signed-in user chooses Log out. Response: The system discards the token on that device and shows the home page.
+<Normal> Stimulus: A request reaches a protected endpoint without a valid token, or from a role that is not allowed. Response: The system refuses it (401 Not authenticated or 403 Insufficient permissions).
+<Heading 3> 4.1.3	Functional Requirements
+<Normal> REQ-1:	The system shall allow a visitor to register either as a student or as a professor.
+<Normal> REQ-2:	The system shall accept registration only from email addresses in the configured GIKI domain (giki.edu.pk by default), and shall reject any other address.
+<Normal> REQ-3:	The system shall reject a registration that uses an email address that is already registered.
+<Normal> REQ-4:	The system shall require a password of at least 6 characters.
+<Normal> REQ-5:	The system shall store passwords only as salted bcrypt hashes and shall never return them in a response.
+<Normal> REQ-6:	The system shall require a full name for every registration; a student may also give a program and a CGPA between 0.00 and 4.00, and a professor shall give a department and may select research domains.
+<Normal> REQ-7:	The system shall allow a registered user to sign in with their email address and password and shall then issue a session token signed with the server secret and valid for 7 days.
+<Normal> REQ-8:	The system shall reject a failed sign-in with the same message whether the email address or the password was wrong.
+<Normal> REQ-9:	The system shall allow a signed-in user to sign out, which removes the token from that device.
+<Normal> REQ-10:	The system shall provide three roles: student, professor and administrator. The role is fixed at registration and no user can change their own role.
+<Normal> REQ-11:	The system shall not offer administrator registration. An administrator account shall be created at start-up only from the administrator email and password configured by the system operator (REQ-80).
+<Normal> REQ-12:	The system shall require a valid token on every endpoint except health, registration and sign-in, and shall allow each role only the functions permitted to it (Section 5.5).
+[IMAGE] style=Normal
+<Caption> Figure : Sequence diagram: student registration with profile photo
+[IMAGE] style=Normal
+<Caption> Figure : Activity diagram: registration workflow
+<Heading 2> 4.2	Student Profiles
+<Heading 3> 4.2.1	Description and Priority
+<Normal> Students keep a profile of their name, program, CGPA, one-line bio, primary research domain, skills and desired research domains. Skills and domains are chosen from lists maintained by the system. Saving a profile re-ranks that student’s matches. (Feature F2.)
+<Normal> Priority: High (Must).
+<Heading 3> 4.2.2	Stimulus/Response Sequences
+<Normal> Stimulus: A student edits their profile and saves it. Response: The system validates and saves the profile and recalculates the student’s match scores.
+<Normal> Stimulus: A student opens another student’s card in the directory or in their matches. Response: The system shows the name, photo, program, bio, skills, desired domains and CGPA.
+<Heading 3> 4.2.3	Functional Requirements
+<Normal> REQ-13:	The system shall allow a student to edit their name, program, CGPA, bio and primary research domain.
+<Normal> REQ-14:	The system shall allow a student to select skills only from the system skill list and desired domains only from the system research-domain list, and shall reject identifiers that are not on those lists.
+<Normal> REQ-15:	The system shall store a student’s skills and desired domains as separate typed links (SKILL and DESIRED_DOMAIN) in student_domains.
+<Normal> REQ-16:	The system shall reject a CGPA outside the range 0.00 to 4.00.
+<Normal> REQ-17:	When a student saves their profile, the system shall recalculate the match score between that student and every other student (Section 4.5).
+<Normal> REQ-18:	The system shall show a student’s name, photo, program, bio, CGPA, skills and desired domains on their card to every signed-in user.
+<Heading 2> 4.3	Faculty Profiles
+<Heading 3> 4.3.1	Description and Priority
+<Normal> Faculty members keep a profile of their name, department, bio and research domains. A new faculty account is pending until an administrator approves it. Pending and rejected faculty can still browse the student directory, but they are not listed to students and cannot post projects. Figure 9 shows the lifecycle of a faculty account. (Feature F3.)
+<Normal> Priority: High (Must).
+<Heading 3> 4.3.2	Stimulus/Response Sequences
+<Normal> Stimulus: A professor registers. Response: The system creates the account and an approval request with status Pending.
+<Normal> Stimulus: A faculty member opens their dashboard. Response: The system shows whether the account is pending, approved or rejected, and any note from the administrator.
+<Normal> Stimulus: A faculty member edits their profile. Response: The system saves the changes; the approval status is unchanged.
+<Heading 3> 4.3.3	Functional Requirements
+<Normal> REQ-19:	The system shall allow a faculty member to edit their name, department, bio and research domains, chosen from the system research-domain list.
+<Normal> REQ-20:	The system shall create every new professor account with an approval request in the Pending state.
+<Normal> REQ-21:	The system shall show a faculty member their current approval status and any note recorded by the administrator.
+<Normal> REQ-22:	The system shall not list a pending or rejected faculty member in the faculty directory and shall not let them post projects.
+<Normal> REQ-23:	The system shall allow every faculty member, whatever their approval status, to browse the student directory.
+<Heading 2> 4.4	Faculty Approval Workflow
+<Heading 3> 4.4.1	Description and Priority
+<Normal> Administrators review faculty registrations in an approval queue and approve or reject each one, with an optional note. Each decision records the administrator and the time. An administrator can revisit a decision. Figure 8 shows the approval sequence and Figure 9 the resulting states. (Feature F4.)
+<Normal> Priority: High (Must).
+<Heading 3> 4.4.2	Stimulus/Response Sequences
+<Normal> Stimulus: An administrator opens Approvals and selects a status filter. Response: The system lists the matching requests with photo, name, email, department and research domains.
+<Normal> Stimulus: An administrator approves a request, optionally with a note. Response: The system marks it Approved, records the administrator, time and note, lists the faculty member in the directory and lets them post projects.
+<Normal> Stimulus: An administrator rejects a request, optionally with a note. Response: The system marks it Rejected, records the administrator, time and note, removes the faculty member from the directory and hides their projects from students.
+<Normal> Stimulus: A user who is not an administrator calls an approval endpoint. Response: The system refuses with 403.
+<Heading 3> 4.4.3	Functional Requirements
+<Normal> REQ-24:	The system shall provide administrators with an approval queue that can be filtered by status: pending, approved, rejected or all.
+<Normal> REQ-25:	The system shall allow an administrator to approve or reject a faculty request and to record an optional note with the decision.
+<Normal> REQ-26:	The system shall record, for every decision, the deciding administrator, the decision time, the new status and the note.
+<Normal> REQ-27:	The system shall allow an administrator to change an earlier decision, from approved to rejected or from rejected to approved.
+<Normal> REQ-28:	The system shall allow only administrators to view the approval queue and to approve or reject requests.
+<Normal> REQ-29:	The system shall apply a decision immediately: an approved faculty member is listed to students and may post projects; a rejected one is unlisted and their projects are hidden from students.
+[IMAGE] style=Normal
+<Caption> Figure : Sequence diagram: faculty approval and first project posting
+[IMAGE] style=Normal
+<Caption> Figure : State machine diagram: faculty account approval status
+<Heading 2> 4.5	Ranked Peer Recommendations
+<Heading 3> 4.5.1	Description and Priority
+<Normal> Each student receives a list of other students ranked by a compatibility score between 0 and 1. The score combines skill overlap, desired-domain overlap, skill–interest complementarity, CGPA closeness and primary-domain alignment. Scores are calculated in advance and cached so that the dashboard loads quickly. Appendix B works through one example by hand. (Feature F5.)
+<Normal> Priority: High (Must).
+<Heading 3> 4.5.2	Stimulus/Response Sequences
+<Normal> Stimulus: A student opens the dashboard. Response: The system returns the 12 highest-scoring peers from the cache and shows each with a percentage match.
+<Normal> Stimulus: A student saves their profile. Response: The system recalculates every pair that includes that student.
+<Normal> Stimulus: An administrator requests a full recalculation. Response: The system recalculates every pair of students.
+<Heading 3> 4.5.3	Functional Requirements
+<Normal> REQ-30:	The system shall calculate, for every unordered pair of students a and b, the score S = 0.35·J(skills) + 0.25·J(domains) + 0.15·X + 0.15·C + 0.10·D, limited to the range 0 to 1 and rounded to four decimal places.
+<Normal> REQ-31:	The system shall calculate J(skills) and J(domains) as the Jaccard similarity |A ∩ B| / |A ∪ B| of the two students’ skill sets and desired-domain sets, and shall treat the similarity of two empty sets as 0.
+<Normal> REQ-32:	The system shall calculate the complementarity X as the mean of J(skills of a, desired domains of b) and J(skills of b, desired domains of a).
+<Normal> REQ-33:	The system shall calculate CGPA closeness as C = 1 − |CGPA(a) − CGPA(b)| / 4, and shall use C = 0.5 when either CGPA is missing.
+<Normal> REQ-34:	The system shall set primary-domain alignment D to 1 when both students have the same primary domain, and otherwise to the Jaccard similarity of their desired-domain sets.
+<Normal> REQ-35:	The system shall cache the scores in matches, holding exactly one row per unordered pair of students with the score and the time it was calculated.
+<Normal> REQ-36:	The system shall recalculate scores when a student saves their profile (REQ-17), for all pairs at start-up, and on request by an administrator; when running locally it shall also refresh all pairs every five minutes.
+<Normal> REQ-37:	The system shall show a student their 12 highest-scoring peers in descending order of score, each with the score as a percentage, photo, name, program, bio, top skills and domains, CGPA and a Reach out link.
+<Normal> REQ-38:	The system shall never recommend a student to themselves and shall show recommendations only to students.
+<Normal> REQ-39:	The system shall present recommendations as candidates for voluntary contact and shall not form or assign groups.
+<Heading 2> 4.6	Searchable Directories
+<Heading 3> 4.6.1	Description and Priority
+<Normal> The Discovery page has a student directory and an approved-faculty directory. Both can be searched and filtered, and both offer Reach out on every card. Faculty cards also show the supervisor’s open projects. (Feature F6.)
+<Normal> Priority: High (Must).
+<Heading 3> 4.6.2	Stimulus/Response Sequences
+<Normal> Stimulus: A signed-in user opens Discovery. Response: The system lists all students, sorted by name.
+<Normal> Stimulus: The user types a search term or a skill or domain filter. Response: The system updates the list to the records that match all the filters entered.
+<Normal> Stimulus: The user switches to the faculty directory. Response: The system lists approved faculty only, each with up to three open projects.
+<Heading 3> 4.6.3	Functional Requirements
+<Normal> REQ-40:	The system shall provide a student directory to every signed-in user: students, faculty members of any approval status and administrators.
+<Normal> REQ-41:	The system shall filter the student directory by a free-text search over name, email and program, by skill and by research domain (desired or primary); matching shall be case-insensitive and all filters entered shall apply together.
+<Normal> REQ-42:	The system shall sort the student directory alphabetically by name.
+<Normal> REQ-43:	The system shall provide a faculty directory that lists approved faculty only, with a free-text search over name, email and department and a research-domain filter.
+<Normal> REQ-44:	The system shall show on each faculty card up to three of that supervisor’s open projects and a link to the Projects page filtered to that supervisor.
+<Normal> REQ-45:	The system shall update directory results as the user types, after a short pause of about 200 ms.
+<Heading 2> 4.7	FYP Projects
+<Heading 3> 4.7.1	Description and Priority
+<Normal> Approved faculty members post the FYP projects they want to supervise, with a title, a summary, a team size and the research domains and skills involved. They can edit, close, reopen and delete their own projects. Students see every open project of every approved supervisor. Figure 12 shows the project lifecycle. (Feature F7.)
+<Normal> Priority: High (Must).
+<Heading 3> 4.7.2	Stimulus/Response Sequences
+<Normal> Stimulus: An approved faculty member submits the Post a project form. Response: The system validates and saves the project as Open and lists it for students.
+<Normal> Stimulus: A pending or rejected faculty member tries to post a project. Response: The system refuses and explains that posting is possible once an administrator approves the account.
+<Normal> Stimulus: The owner edits, closes, reopens or deletes a project. Response: The system applies the change; deletion asks for confirmation first.
+<Normal> Stimulus: A student opens Projects and searches or filters. Response: The system lists the matching open projects of approved faculty, newest first.
+<Heading 3> 4.7.3	Functional Requirements
+<Normal> REQ-46:	The system shall allow an approved faculty member to post a project with a title of 4 to 160 characters, a summary of 20 to 4,000 characters, a team size from 1 to 6, and research domains and skills chosen from the system lists.
+<Normal> REQ-47:	The system shall refuse a project posted by a faculty member whose account is not approved.
+<Normal> REQ-48:	The system shall allow the owner of a project to edit any of its fields, to close it, to reopen it, and to delete it after confirming the deletion.
+<Normal> REQ-49:	The system shall allow only the owner of a project, or an administrator, to change or delete it.
+<Normal> REQ-50:	The system shall show students only open projects of approved faculty, newest first; owners and administrators shall also see closed projects.
+<Normal> REQ-51:	The system shall allow projects to be searched by title, summary, faculty name and department, and filtered by research domain or skill.
+<Normal> REQ-52:	The system shall give faculty members a choice between My projects and All open projects.
+<Heading 2> 4.8	Project Membership
+<Heading 3> 4.8.1	Description and Priority
+<Normal> Students join the projects they are interested in, up to the team size the supervisor set, and can leave again. Each card shows how many places are taken. The supervisor and the team members can see who is in the team. Figure 10 shows the join sequence and Figure 11 the overall workflow. (Feature F8.)
+<Normal> Priority: High (Must).
+<Heading 3> 4.8.2	Stimulus/Response Sequences
+<Normal> Stimulus: A student clicks Join project on an open project with a free place. Response: The system adds the student to the team and marks the card Joined.
+<Normal> Stimulus: A student tries to join a closed project, a project of an unapproved supervisor, a project they already joined or a full project. Response: The system refuses and gives the reason.
+<Normal> Stimulus: A student clicks Leave. Response: The system removes the student from the team and frees the place.
+<Heading 3> 4.8.3	Functional Requirements
+<Normal> REQ-53:	The system shall allow a student to join an open project of an approved faculty member.
+<Normal> REQ-54:	The system shall refuse a join request when the project is closed or its supervisor is not approved (400), when the student is already a member (409), or when the team already has as many members as its team size (409).
+<Normal> REQ-55:	The system shall allow a student to leave a project they have joined.
+<Normal> REQ-56:	The system shall show on each project card the number of members out of the team size, and a Joined, Full or Closed mark where it applies.
+<Normal> REQ-57:	The system shall show the team list, with each member’s photo, name and program, to the project owner and to the members of that team only.
+<Normal> REQ-58:	The system shall let a student filter the Projects page to the projects they have joined.
+<Normal> REQ-59:	The system shall allow only students to join projects.
+[IMAGE] style=Normal
+<Caption> Figure : Sequence diagram: a student joins a project
+[IMAGE] style=Normal
+<Caption> Figure : Activity diagram: from project posting to a complete team
+[IMAGE] style=Normal
+<Caption> Figure : State machine diagram: FYP project lifecycle
+<Heading 2> 4.9	Reach Out through Gmail
+<Heading 3> 4.9.1	Description and Priority
+<Normal> Every person card and project card has a Reach out button. It opens a Gmail compose window in a new tab, already addressed to the person and with a subject that fits the context. The user writes and sends the message in Gmail. (Feature F9.)
+<Normal> Priority: Medium (Should).
+<Heading 3> 4.9.2	Stimulus/Response Sequences
+<Normal> Stimulus: A user clicks Reach out on a card. Response: The browser opens a Gmail compose tab with the recipient and subject filled in.
+<Heading 3> 4.9.3	Functional Requirements
+<Normal> REQ-60:	The system shall show a Reach out link on student cards, faculty cards, recommendation cards, project cards and in project team lists.
+<Normal> REQ-61:	The system shall open, in a new browser tab, a Gmail compose window addressed to the person and with a subject that fits the context, such as “FYP: <project title>” for a project.
+<Normal> REQ-62:	The system shall not send, store or read any email message.
+<Heading 2> 4.10	Profile Photos
+<Heading 3> 4.10.1	Description and Priority
+<Normal> Every student and faculty member adds a profile photo at registration so that others can recognise them. The browser crops and shrinks the photo before upload; the server checks it again. Small round photos appear wherever a person is shown. (Feature F10.)
+<Normal> Priority: Medium (Should).
+<Heading 3> 4.10.2	Stimulus/Response Sequences
+<Normal> Stimulus: A user chooses an image file in the photo picker. Response: The browser crops it to a centred square, resizes it to 256 by 256 pixels and shows a round preview.
+<Normal> Stimulus: A user changes or removes their photo on the Profile page and saves. Response: The system stores the new photo or clears it; cards show the user’s initials when there is no photo.
+<Heading 3> 4.10.3	Functional Requirements
+<Normal> REQ-63:	The system shall require a profile photo before the registration form can be submitted, for students and for professors.
+<Normal> REQ-64:	The browser shall crop the chosen image to a centred square and resize it to a 256 by 256 pixel JPEG before upload, and shall reject files that are not images or that are larger than 15 MB.
+<Normal> REQ-65:	The server shall accept a profile photo only as PNG, JPEG or WebP data of at most 300 KB, and shall reject anything else.
+<Normal> REQ-66:	The system shall allow a user to change or remove their photo from the Profile page.
+<Normal> REQ-67:	The system shall show a small round photo next to the person’s name on directory and recommendation cards, project supervisor lines, team lists, the page header and the approval queue, and shall show the person’s initials when there is no photo.
+<Heading 2> 4.11	Account Deletion
+<Heading 3> 4.11.1	Description and Priority
+<Normal> Students and faculty members can permanently delete their own account from the Profile page after confirming their password. Everything that belongs to the account is removed with it. (Feature F11.)
+<Normal> Priority: Medium (Should).
+<Heading 3> 4.11.2	Stimulus/Response Sequences
+<Normal> Stimulus: A user opens Delete account, reads the warning, types their password and confirms. Response: The system deletes the account and its data, signs the user out and shows the home page.
+<Normal> Stimulus: The user types a wrong password. Response: The system refuses with “Incorrect password” and deletes nothing.
+<Heading 3> 4.11.3	Functional Requirements
+<Normal> REQ-68:	The system shall allow a student or a faculty member to delete their own account permanently.
+<Normal> REQ-69:	The system shall require the account’s current password before deleting it, and shall refuse the deletion when the password is wrong.
+<Normal> REQ-70:	When an account is deleted, the system shall also delete its profile, skill and domain links, project memberships and match scores; for a faculty member it shall also delete the approval record and every project they posted, together with those projects’ memberships.
+<Normal> REQ-71:	After deleting an account, the system shall clear the session on that device and show the home page; the deleted credentials shall no longer sign in.
+<Normal> REQ-72:	The system shall not allow an administrator account to be deleted through the application.
+<Heading 2> 4.12	Landing Page and Responsive Interface
+<Heading 3> 4.12.1	Description and Priority
+<Normal> The public landing page explains PartnerLink. It opens on a frame that says “Scroll to explore”, with collaborator cursors waiting in the corners; as the visitor scrolls, the cursors build the page. The whole application adapts to phone screens without changing the desktop layout. (Feature F12.)
+<Normal> Priority: Medium (Should).
+<Heading 3> 4.12.2	Stimulus/Response Sequences
+<Normal> Stimulus: A visitor opens the home page. Response: The opening frame shows a pulsing “Scroll to explore” label and a down arrow.
+<Normal> Stimulus: The visitor scrolls down, or back up. Response: The page builds itself in step with the scroll position, or takes itself apart again.
+<Heading 3> 4.12.3	Functional Requirements
+<Normal> REQ-73:	The system shall provide a public landing page that explains PartnerLink, shows sample matches and the steps from sign-up to supervisor, and links to registration and sign-in.
+<Normal> REQ-74:	When the user’s system asks for reduced motion, the landing page shall show the finished page without animation.
+<Normal> REQ-75:	Every page shall be usable without horizontal scrolling on screens 360 pixels wide or wider, and the layout for screens 720 pixels or wider shall be unchanged by the phone adaptations.
+<Heading 2> 4.13	Hosted Deployment
+<Heading 3> 4.13.1	Description and Priority
+<Normal> PartnerLink runs on Vercel with a PostgreSQL database hosted by Neon, as shown in Figure 4. The same code runs locally with a SQLite file. The API prepares its own database on start-up. (Feature F13, which replaces the Docker packaging of Version 1.2.)
+<Normal> Priority: Medium (Should).
+<Heading 3> 4.13.2	Stimulus/Response Sequences
+<Normal> Stimulus: A team member runs the production deployment command. Response: Vercel builds the front end, packages the API function and serves the new version at the production URL.
+<Normal> Stimulus: The API starts with an empty or older database. Response: It creates missing tables and columns and loads the skill and research-domain lists.
+<Heading 3> 4.13.3	Functional Requirements
+<Normal> REQ-76:	The system shall be deployable to Vercel, with the front end served as static files, every /api/* request routed to the Python API function, and every other path answered with the single-page application.
+<Normal> REQ-77:	The system shall keep production data in PostgreSQL and shall run locally on a SQLite file without a database server.
+<Normal> REQ-78:	On start-up, the API shall create missing tables and columns and load the skill and research-domain lists and demonstration records, without duplicating data that already exists.
+<Normal> REQ-79:	On a hosted deployment, the API shall refuse to start while the token-signing secret is still the development default, and shall create an administrator account only when an administrator password has been configured.
+<Normal> REQ-80:	The system shall read the database address, the token-signing secret and the administrator password only from environment variables and shall never store them in the repository.
+<Heading 1> 5.	Other Nonfunctional Requirements
+<Heading 2> 5.1	Performance Requirements
+<List Bullet> Retrieving a student’s 12 recommendations shall take no more than 2 seconds with 500 student profiles in the database, because scores are read from the matches cache rather than calculated on request.
+<List Bullet> Rationale: 500 students form 500 × 499 / 2 = 124,750 pairs. Computing on every dashboard view would be very slow, so the are calculated when profiles change and cached (REQ-35).
+<List Bullet> Directory and project listings return within 2 seconds with 500 student profiles and 100 projects.
+<List Bullet> Profile photos should be at most 300 KB on the server and are about 6 to 30 KB after the browser’s resizing, which keeps directory responses small.
+<List Bullet> The first request after a certain amount of time without traffic may take longer while Vercel starts a new function instance. Later requests are served by the running instance.
+<Heading 2> 5.2	Safety Requirements
+<Normal> PartnerLink poses no risk of physical harm. The harms concern is mainly personal data and fairness, and lead to these safeguards:
+<List Bullet> Scores support voluntary choices only. The system does not present a score as a measure of academic ability or as a guarantee of project success.
+<List Bullet> The score factors are documented in Section 4.5 and Appendix B so that users and evaluators are able to check them.
+<List Bullet> Deleting an account is permanent, so the system explains exactly what will be removed and require the password before deleting (REQ-69, REQ-70).
+<List Bullet> Before PartnerLink is promoted to the whole student body, GIKI’s privacy policy for profile data, CGPA and photos should be confirmed with the course instructor or a designated institutional owner.
+<Heading 2> 5.3	Security Requirements
+<List Bullet> All traffic uses HTTPS in production (provided by Vercel).
+<List Bullet> Registration will be limited to GIKI email addresses (REQ-2).
+<List Bullet> Passwords sill be stored only as salted bcrypt hashes (REQ-5) and shall have at least 6 characters (REQ-4).
+<List Bullet> Session tokens should be signed with a secret configured on the server and will expire after 7 days; a hosted deployment refuses to run with the development secret (REQ-79).
+<List Bullet> Access will follow least privilege by role. Only administrators decide approvals (REQ-28), only owners change projects (REQ-49), only students join projects (REQ-59) and only the account holder deletes an account (REQ-68).
+<List Bullet> Administrator accounts shall be created only by the system operator, and their password shall exist only as an environment variable (REQ-11, REQ-80).
+<List Bullet> All input will be validated on the server, including field lengths, CGPA range, domain identifiers and photo type and size. The browser’s checks are a convenience only.
+<List Bullet> Database access shall go through the ORM with bound parameters, never through SQL text built from user input.
+<List Bullet> Cross-origin requests shall be limited to the configured origins; the any-localhost rule applies only in development.
+<Heading 2> 5.4	Software Quality Attributes
+<List Bullet> Correctness: match scores should equal the hand calculation of Appendix B to four decimal places.
+<List Bullet> Usability: every action gives visible feedback (saved, joined, refused with a reason); validation messages names the field or rule; destructive actions asks for confirmation.
+<List Bullet> Accessibility: form fields will have labels, images that carry no information will be hidden from screen readers, and motion respect the reduced-motion preference.
+<List Bullet> Portability: the application works in current desktop and mobile browsers (Section 2.4) and the same code runs on Vercel and on a developer laptop.
+<List Bullet> Maintainability: the API is split into routers by feature with shared models, serializers and security modules (Figure 5). Hence, each feature can change without touching the others.
+<List Bullet> Data integrity: matches holds at most one row per pair; project_members holds at most one row per student and project; deleting a record removes its dependent rows (Section 6).
+<List Bullet> Availability: availability is that of the Vercel and Neon free plans; no separate target is set.
+<Heading 2> 5.5	Business Rules
+<List Bullet> Only holders of a GIKI email address may register.
+<List Bullet> A user cannot choose or change a role beyond student or professor at registration. Administrator accounts are created by the system operator.
+<List Bullet> A professor is pending until an administrator approves them. Only approved faculty are listed to students and only approved faculty may post projects.
+<List Bullet> Every faculty member may browse the student directory.
+<List Bullet> Only administrators approve or reject faculty, and every decision records the administrator, time and note.
+<List Bullet> Only the owner of a project, or an administrator, may change or delete it.
+<List Bullet> A student may join an open project of an approved supervisor while the team has a free place, and may leave at any time. A project never has more members than its team size.
+<List Bullet> A user may edit and delete only their own profile and account.
+<List Bullet> PartnerLink recommends candidates for voluntary selection. It does not form or assign groups.
+<List Bullet> Official FYP group registration and supervisor allocation remain with the department.
+<Heading 1> 6.	Other Requirements
+<Normal> Database requirements. Figure 13 is the class diagram of the domain model and Figure 14 the entity-relationship diagram of the database. The database has eleven tables. users holds one row per account with its role and photo. students and professors hold the role-specific profiles. domains holds both the skill list and the research-domain list, told apart by kind; student_domains, professor_domains and project_domains link them to profiles and projects. professor_approvals holds one approval record per professor. projects and project_members hold the posted projects and their teams. matches caches one score per unordered pair of students. Every foreign key is declared with cascading deletion, so deleting an account or a project removes the rows that depend on it.
+[IMAGE] style=Normal
+<Caption> Figure : Class diagram of the PartnerLink domain model
+[IMAGE] style=Normal
+<Caption> Figure : Entity-relationship diagram of the PartnerLink database
+<Normal> Legal and ethical requirements. Dependency licences shall be respected. Profile data, CGPA and photos are shown only to signed-in GIKI users. Users can correct their data at any time and delete it completely (Section 4.11).
+<Normal> Continued operation. Operating PartnerLink beyond the course needs a named institutional owner for administrator accounts, approvals, support, backups and the hosting accounts.
+<Normal> Change control. Changes to these requirements follow the scope change control process in Section 11 of the Scope Document [2]. Every change is recorded in the revision history.
+<Heading 1> Appendix A: Glossary
+<Normal> Administrator: A user who checks faculty registrations. System operator creates Administrator account.
+<Normal> API: Application Programming Interface; here the REST API under /api.
+<Normal> Approval request: The professor_approvals is record of professor, with status Pending, Approved or Rejected.
+<Normal> bcrypt: A slow, salted password-hashing function.
+<Normal> CGPA: Cumulative Grade Point Average, on a 4.0 scale.
+<Normal> Complementarity: Score factor X: extent to which one student’s skills matches the other’s desired domains, averaged in both directions.
+<Normal> Data URL: Text that contains a whole file, such as data:image/jpeg;base64,…; used for photos.
+<Normal> Domain: An entry in the system-maintained lists: a skill (kind “skill”) or a research domain (kind “research”).
+<Normal> FastAPI: Python web framework used to build the PartnerLink API.
+<Normal> FYP: Final Year Project.
+<Normal> GIKI: Ghulam Ishaq Khan Institute of Engineering Sciences and Technology.
+<Normal> HTTPS: Hypertext Transfer Protocol Secure.
+<Normal> Jaccard similarity: The number of shared elements in two sets divided by the total number of unique elements across both sets.
+<Normal> JWT: JSON Web Token. A signed token that identifies the signed-in user. It is valid for 7 days.
+<Normal> Match score: The compatibility score of two students, 0 to 1, cached in matches (Section 4.5).
+<Normal> MoSCoW: Prioritisation method: Must have, Should have, Could have, Won’t have this time.
+<Normal> Neon: Hosts PostgreSQL service used for the production database.
+<Normal> ORM: Object-relational mapper; SQLAlchemy in PartnerLink.
+<Normal> PostgreSQL: Relational database used in production.
+<Normal> Primary domain: The one research domain a student marks as their main interest.
+<Normal> Project member: A student who joins a project; stored in project_members.
+<Normal> Reach out: Button that opens a pre-addressed Gmail/Outlook compose window in a new tab.
+<Normal> Serverless function: Code that Vercel runs for each request on demand, without a permanent server.
+<Normal> SPA: Single-page application: the React front end, which changes pages without reloading.
+<Normal> SQLite: File-based relational database used for local development.
+<Normal> SRS: Software Requirements Specification.
+<Normal> Team size: The maximum number of students a project accepts, from 1 to 6.
+<Normal> Vercel: Hosting platform that serves PartnerLink’s front end and runs its API.
+<Heading 1> Appendix B: Analysis Model — Match Score Worked Example
+<Normal> Earlier versions of this SRS contained five analysis models. Four of them repeats, and they were removed in Version 1.6. The one analysis model kept is the one the QA Engineer needs most. A match score calculated by hand from the demonstration data, which the implementation must reproduce exactly (Section 5.4).
+<Normal> Inputs. Two demonstration students of the local database:
+[TABLE 5x3]  | Aria Noor | Bilal Ahmed
+   ROW: Skills | Python, PyTorch, OpenCV | Python, PyTorch, Linux
+   ROW: Desired domains | Computer Vision, Robotics | Computer Vision, Machine Learning
+   ROW: Primary domain | Computer Vision | Machine Learning
+   ROW: CGPA | 3.60 | 3.50
+<Normal> Calculation.
+[TABLE 7x5] Factor | Working | Value | Weight | Weighted
+   ROW: J(skills) | {Python, PyTorch} / {Python, PyTorch, OpenCV, Linux} = 2 / 4 | 0.5000 | 0.35 | 0.1750
+   ROW: J(domains) | {Computer Vision} / {Computer Vision, Robotics, Machine Learning} = 1 / 3 | 0.3333 | 0.25 | 0.0833
+   ROW: X (complementarity) | skills and research domains come from different lists, so both overlaps are empty | 0.0000 | 0.15 | 0.0000
+   ROW: C (CGPA closeness) | 1 − |3.60 − 3.50| / 4 | 0.9750 | 0.15 | 0.1463
+   ROW: D (primary domain) | primary domains differ, so D = J(domains) | 0.3333 | 0.10 | 0.0333
+   ROW: S (score) | sum of the weighted factors, rounded to four places |  |  | 0.4379
+<Normal> The implementation returns 0.4379 for this pair, which the dashboard shows as a 44% match. The QA Engineer repeats this check for every change to the scoring code.
+<Normal> Observation. Factor X checks whether one student's skills line up with the research areas another student wants to work in. The catch is that skills and research areas are stored as separate items in the domains list, so they never overlap, and X ends up as 0 every time with the current data. We've left the factor in the formula as originally specified, and the other four factors are still enough to rank peers properly. Connecting skills to the research areas they're useful for is planned as enhancement E-9 in Appendix C.
+<Heading 1> Appendix C: Future Enhancements
+<Normal> The items below either came from earlier versions of this SRS or came up during development. None of them are included in Release 1.0. Every TBD item still open in Version 1.2 has either been settled in the requirements above or moved to this list, so there are no TBD items left.
+[TABLE 12x4] ID | Enhancement | Origin | Note
+   ROW: E-1 | Email verification link at registration | 4.1 (v1.2) | Needs an email delivery service.
+   ROW: E-2 | Password reset by email | 4.1 (v1.2) | Needs an email delivery service.
+   ROW: E-3 | Institutional (OAuth) sign-in | 4.10 (v1.2) | Needs institutional approval.
+   ROW: E-4 | Option to hide CGPA from other users | 4.2 (v1.2) | Today CGPA is shown to signed-in users.
+   ROW: E-5 | Searchable FYP Library reference data | 4.7 (v1.2) | Needs GIKI permission and manual cataloguing.
+   ROW: E-6 | Synthetic dataset of about 500 profiles for benchmarking | 4.8 (v1.2) | Needed to measure Section 5.1 at full scale.
+   ROW: E-7 | Full approval history (one record per decision) | 4.4 (v1.2) | Today the latest decision overwrites the previous one.
+   ROW: E-8 | Administrator editing of the skill and domain lists | 4.1 (v1.2) | Today the lists are loaded at start-up.
+   ROW: E-9 | Link skills to research domains so the complementarity factor contributes | Appendix B | Factor X is always 0 with separate lists.
+   ROW: E-10 | Rate limiting of sign-in attempts | 5.3 | Reduces password guessing.
+   ROW: E-11 | Paged directory results | 4.6 (v1.2) | Needed once there are many hundreds of profiles.
+<Heading 1> Appendix D: Traceability Matrix
+<Normal> This matrix traces each Section 4 requirement to its feature, the project objective it supports (from the Scope Document [2]), how it will be verified, and who is responsible for verifying it. The verification methods are T for test, D for demonstration, I for inspection and A for analysis. Features F1 to F6 mean the same thing as in the Scope Document baseline. Features F7 to F13 were added later, and each one supports objective O3 (finding supervisors and teams), objective O2, or no single objective. The baseline features covering FYP Library data, the synthetic dataset and institutional sign-in have been moved to Appendix C, and F13 replaces the original Docker deployment feature.
+[TABLE 81x5] REQ ID | Feature | Objective | Method | Verified by
+   ROW: REQ-1 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-2 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-3 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-4 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-5 | F1 Registration and roles | O1 | T, I | QA Engineer (Asad Akmal)
+   ROW: REQ-6 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-7 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-8 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-9 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-10 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-11 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-12 | F1 Registration and roles | O1 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-13 | F2 Student profiles | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-14 | F2 Student profiles | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-15 | F2 Student profiles | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-16 | F2 Student profiles | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-17 | F2 Student profiles | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-18 | F2 Student profiles | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-19 | F3 Faculty profiles | O3, O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-20 | F3 Faculty profiles | O3, O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-21 | F3 Faculty profiles | O3, O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-22 | F3 Faculty profiles | O3, O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-23 | F3 Faculty profiles | O3, O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-24 | F4 Approval workflow | O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-25 | F4 Approval workflow | O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-26 | F4 Approval workflow | O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-27 | F4 Approval workflow | O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-28 | F4 Approval workflow | O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-29 | F4 Approval workflow | O5 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-30 | F5 Recommendations | O4 | T, A | QA Engineer (Asad Akmal)
+   ROW: REQ-31 | F5 Recommendations | O4 | T, A | QA Engineer (Asad Akmal)
+   ROW: REQ-32 | F5 Recommendations | O4 | T, A | QA Engineer (Asad Akmal)
+   ROW: REQ-33 | F5 Recommendations | O4 | T, A | QA Engineer (Asad Akmal)
+   ROW: REQ-34 | F5 Recommendations | O4 | T, A | QA Engineer (Asad Akmal)
+   ROW: REQ-35 | F5 Recommendations | O4 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-36 | F5 Recommendations | O4 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-37 | F5 Recommendations | O4 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-38 | F5 Recommendations | O4 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-39 | F5 Recommendations | O4 | I | QA Engineer (Asad Akmal)
+   ROW: REQ-40 | F6 Directories | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-41 | F6 Directories | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-42 | F6 Directories | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-43 | F6 Directories | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-44 | F6 Directories | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-45 | F6 Directories | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-46 | F7 FYP projects | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-47 | F7 FYP projects | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-48 | F7 FYP projects | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-49 | F7 FYP projects | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-50 | F7 FYP projects | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-51 | F7 FYP projects | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-52 | F7 FYP projects | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-53 | F8 Project membership | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-54 | F8 Project membership | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-55 | F8 Project membership | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-56 | F8 Project membership | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-57 | F8 Project membership | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-58 | F8 Project membership | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-59 | F8 Project membership | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-60 | F9 Reach out | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-61 | F9 Reach out | O3 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-62 | F9 Reach out | O3 | I | QA Engineer (Asad Akmal)
+   ROW: REQ-63 | F10 Profile photos | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-64 | F10 Profile photos | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-65 | F10 Profile photos | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-66 | F10 Profile photos | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-67 | F10 Profile photos | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-68 | F11 Account deletion | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-69 | F11 Account deletion | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-70 | F11 Account deletion | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-71 | F11 Account deletion | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-72 | F11 Account deletion | O2 | T | QA Engineer (Asad Akmal)
+   ROW: REQ-73 | F12 Landing and responsive UI | — | D | QA Engineer (Asad Akmal)
+   ROW: REQ-74 | F12 Landing and responsive UI | — | D | QA Engineer (Asad Akmal)
+   ROW: REQ-75 | F12 Landing and responsive UI | — | D | QA Engineer (Asad Akmal)
+   ROW: REQ-76 | F13 Hosted deployment | — | D | Team Lead (Abdul Rafay)
+   ROW: REQ-77 | F13 Hosted deployment | — | T, I | Team Lead (Abdul Rafay)
+   ROW: REQ-78 | F13 Hosted deployment | — | T | Team Lead (Abdul Rafay)
+   ROW: REQ-79 | F13 Hosted deployment | — | T | Team Lead (Abdul Rafay)
+   ROW: REQ-80 | F13 Hosted deployment | — | I | Team Lead (Abdul Rafay)
