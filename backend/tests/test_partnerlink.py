@@ -1,12 +1,3 @@
-"""
-PartnerLink acceptance + boundary tests (runs on a throw-away SQLite database).
-
-HOW TO RUN (from the repo, on the branch that holds backend/app):
-    cd backend
-    pip install -r requirements.txt pytest httpx
-    # put this file in backend/tests/
-    python -m pytest tests -v
-"""
 import os, sys, tempfile, uuid
 from pathlib import Path
 
@@ -46,7 +37,7 @@ def post_project(api, team_size=1):
     return prof, r.json()["id"]
 
 
-# ---------- The eight test cases on the slide ----------
+# test cases
 def test_TC01_non_giki_email_rejected(api):
     r = api.post("/api/auth/register/student", json={"name": "Friend", "email": "friend@gmail.com", "password": "password8"})
     assert r.status_code == 400 and "@giki.edu.pk" in r.json()["detail"]
