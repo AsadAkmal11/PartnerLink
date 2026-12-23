@@ -19,6 +19,7 @@ Connect with peers, discover approved faculty, and form stronger FYP groups usin
 - Ranked peer recommendations (Jaccard + CGPA + domain alignment, cached in `MATCH`)
 - Faculty self-onboarding with admin approval audit trail
 - Directory discovery with skill/domain filters
+- Faculty project listings that students can join
 - Role dashboards for student, professor, and admin
 
 ## Setup
