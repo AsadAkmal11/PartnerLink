@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_user, load_professor, load_student
+from app.matching import recompute_for_student
 from app.models import (
     ApprovalStatus,
     Domain,
@@ -15,6 +17,7 @@ from app.models import (
     UserRole,
 )
 from app.schemas import (
+    ChangePasswordRequest,
     DeleteAccountRequest,
     LoginRequest,
     MeResponse,
@@ -27,6 +30,16 @@ from app.security import create_access_token, hash_password, is_giki_email, veri
 from app.serializers import professor_profile_out, student_profile_out, user_out
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+def _add_user(db: Session, user: User) -> None:
+    """Insert the user; two sign-ups racing for one email give the loser a 409, not a crash."""
+    db.add(user)
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered") from exc
 
 
 @router.post("/register/student", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
@@ -47,17 +60,12 @@ def register_student(payload: StudentRegisterRequest, db: Session = Depends(get_
         role=UserRole.student,
         avatar=payload.avatar or None,
     )
-    db.add(user)
-    db.flush()
-    db.add(
-        Student(
-            user_id=user.id,
-            cgpa=payload.cgpa,
-            program=payload.program,
-        )
-    )
+    _add_user(db, user)
+    student = Student(user_id=user.id, cgpa=payload.cgpa, program=payload.program)
+    db.add(student)
     db.commit()
     token = create_access_token(user.id, user.role.value)
+    recompute_for_student(db, student.id)  # so the first dashboard visit already has matches
     return TokenResponse(access_token=token)
 
 
@@ -84,8 +92,7 @@ def register_professor(payload: ProfessorRegisterRequest, db: Session = Depends(
         role=UserRole.professor,
         avatar=payload.avatar or None,
     )
-    db.add(user)
-    db.flush()
+    _add_user(db, user)
     professor = Professor(
         user_id=user.id,
         department=payload.department.strip(),
@@ -119,6 +126,19 @@ def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
         student=student_profile_out(student) if student else None,
         professor=professor_profile_out(professor) if professor else None,
     )
+
+
+@router.put("/me/password", response_model=MessageOut)
+def change_my_password(
+    payload: ChangePasswordRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Current password is incorrect")
+    user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return MessageOut(message="Password changed")
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)

@@ -86,6 +86,8 @@ export const api = {
   me: () => apiFetch('/api/auth/me'),
   deleteAccount: (password) =>
     apiFetch('/api/auth/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
+  changePassword: (current_password, new_password) =>
+    apiFetch('/api/auth/me/password', { method: 'PUT', body: JSON.stringify({ current_password, new_password }) }),
   domains: (kind) => apiFetch(`/api/domains${kind ? `?kind=${encodeURIComponent(kind)}` : ''}`),
   updateStudentProfile: (payload) =>
     apiFetch('/api/profiles/student/me', { method: 'PUT', body: JSON.stringify(payload) }),
@@ -121,6 +123,7 @@ export const api = {
   deleteProject: (id) => apiFetch(`/api/projects/${id}`, { method: 'DELETE' }),
   joinProject: (id) => apiFetch(`/api/projects/${id}/join`, { method: 'POST' }),
   leaveProject: (id) => apiFetch(`/api/projects/${id}/join`, { method: 'DELETE' }),
+  removeMember: (id, studentId) => apiFetch(`/api/projects/${id}/members/${studentId}`, { method: 'DELETE' }),
   recommendations: (limit = 12) => apiFetch(`/api/matches/recommendations?limit=${limit}`),
   approvals: (status) =>
     apiFetch(`/api/admin/approvals${status ? `?status=${encodeURIComponent(status)}` : ''}`),

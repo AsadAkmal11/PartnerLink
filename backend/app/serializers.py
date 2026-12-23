@@ -81,10 +81,11 @@ def project_out(project: Project) -> ProjectOut:
     )
 
 
-def professor_profile_out(professor: Professor, *, open_projects_only: bool = False) -> ProfessorProfileOut:
+def professor_profile_out(professor: Professor, *, public: bool = False) -> ProfessorProfileOut:
+    """Full profile for its owner; `public` drops closed projects and the admin's private note."""
     status = professor.approval.status if professor.approval else ApprovalStatus.PENDING
     projects = [
-        p for p in professor.projects if not open_projects_only or p.status == ProjectStatus.OPEN
+        p for p in professor.projects if not public or p.status == ProjectStatus.OPEN
     ]
     return ProfessorProfileOut(
         id=professor.id,
@@ -96,6 +97,6 @@ def professor_profile_out(professor: Professor, *, open_projects_only: bool = Fa
         bio=professor.bio,
         domains=[DomainOut.model_validate(link.domain) for link in professor.domains if link.domain],
         approval_status=status.value,
-        approval_note=professor.approval.note if professor.approval else None,
+        approval_note=professor.approval.note if professor.approval and not public else None,
         projects=[project_out(p) for p in projects],
     )

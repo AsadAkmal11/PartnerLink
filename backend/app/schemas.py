@@ -1,10 +1,16 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 import base64
 import re
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
+
+# Trimmed before the length check, so a value made only of spaces is rejected.
+NameStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+DepartmentStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=160)]
+TitleStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=4, max_length=160)]
+SummaryStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=20, max_length=4000)]
 
 _AVATAR_RE = re.compile(r"^data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*)$")
 MAX_AVATAR_BYTES = 300 * 1024
@@ -44,13 +50,18 @@ class DeleteAccountRequest(BaseModel):
     password: str = Field(min_length=1)
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1)
+    new_password: str = Field(min_length=8)
+
+
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6)
 
 
 class StudentRegisterRequest(AvatarMixin):
-    name: str = Field(min_length=2, max_length=120)
+    name: NameStr
     email: EmailStr
     password: str = Field(min_length=8)
     program: str | None = None
@@ -58,10 +69,10 @@ class StudentRegisterRequest(AvatarMixin):
 
 
 class ProfessorRegisterRequest(AvatarMixin):
-    name: str = Field(min_length=2, max_length=120)
+    name: NameStr
     email: EmailStr
     password: str = Field(min_length=8)
-    department: str = Field(min_length=2, max_length=160)
+    department: DepartmentStr
     domain_ids: list[str] = Field(default_factory=list)
 
 
@@ -99,7 +110,7 @@ class StudentProfileOut(BaseModel):
 
 
 class StudentProfileUpdate(AvatarMixin):
-    name: str | None = Field(default=None, min_length=2, max_length=120)
+    name: NameStr | None = None
     cgpa: float | None = Field(default=None, ge=0, le=4)
     program: str | None = None
     bio: str | None = None
@@ -139,16 +150,16 @@ class ProjectOut(BaseModel):
 
 
 class ProjectCreate(BaseModel):
-    title: str = Field(min_length=4, max_length=160)
-    summary: str = Field(min_length=20, max_length=4000)
+    title: TitleStr
+    summary: SummaryStr
     team_size: int = Field(default=3, ge=1, le=6)
     domain_ids: list[str] = Field(default_factory=list)
     skill_ids: list[str] = Field(default_factory=list)
 
 
 class ProjectUpdate(BaseModel):
-    title: str | None = Field(default=None, min_length=4, max_length=160)
-    summary: str | None = Field(default=None, min_length=20, max_length=4000)
+    title: TitleStr | None = None
+    summary: SummaryStr | None = None
     team_size: int | None = Field(default=None, ge=1, le=6)
     status: Literal["OPEN", "CLOSED"] | None = None
     domain_ids: list[str] | None = None
@@ -170,8 +181,8 @@ class ProfessorProfileOut(BaseModel):
 
 
 class ProfessorProfileUpdate(AvatarMixin):
-    name: str | None = Field(default=None, min_length=2, max_length=120)
-    department: str | None = Field(default=None, min_length=2, max_length=160)
+    name: NameStr | None = None
+    department: DepartmentStr | None = None
     bio: str | None = None
     domain_ids: list[str] | None = None
 
