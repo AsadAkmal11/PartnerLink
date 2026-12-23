@@ -232,67 +232,6 @@ function ProfessorProfileForm({ professor, onSaved }) {
   );
 }
 
-function ChangePassword() {
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-
-  async function onSubmit(e) {
-    e.preventDefault();
-    setSaving(true);
-    setError('');
-    setMessage('');
-    try {
-      await api.changePassword(current, next);
-      setCurrent('');
-      setNext('');
-      setMessage('Password changed.');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Block label="Change password">
-      <form className="form" onSubmit={onSubmit}>
-        <div className="form-row">
-          <Field label="Current password">
-            <input
-              className="input"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={current}
-              onChange={(e) => setCurrent(e.target.value)}
-            />
-          </Field>
-          <Field label="New password · 8+ characters">
-            <input
-              className="input"
-              type="password"
-              required
-              minLength={8}
-              autoComplete="new-password"
-              value={next}
-              onChange={(e) => setNext(e.target.value)}
-            />
-          </Field>
-        </div>
-        <Status error={error} message={message} />
-        <div className="row-act">
-          <Button type="submit" disabled={saving}>
-            {saving ? 'Saving…' : 'Change password'}
-          </Button>
-        </div>
-      </form>
-    </Block>
-  );
-}
-
 function DeleteAccount({ role }) {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
@@ -384,11 +323,6 @@ export default function ProfilePage() {
         {user?.role === 'professor' && <ProfessorProfileForm professor={professor} onSaved={refresh} />}
         {user?.role === 'admin' && (
           <p className="empty">Admin accounts manage faculty approvals. Use the Approvals desk to review pending professors.</p>
-        )}
-        {user && (
-          <div style={{ marginTop: 48 }}>
-            <ChangePassword />
-          </div>
         )}
         {(user?.role === 'student' || user?.role === 'professor') && (
           <div style={{ marginTop: 48 }}>
