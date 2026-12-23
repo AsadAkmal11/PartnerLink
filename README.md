@@ -60,6 +60,14 @@ npm run dev
 - Health: http://localhost:4000/api/health
 - Docs: http://localhost:4000/docs
 
+### Test
+
+```bash
+cd backend
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest
+```
+
 ## Demo accounts
 
 | Role      | Email                   | Password    |
