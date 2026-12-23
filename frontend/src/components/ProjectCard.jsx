@@ -13,7 +13,6 @@ export default function ProjectCard({
   onDelete,
   onJoin,
   onLeave,
-  onRemoveMember,
 }) {
   const closed = project.status === 'CLOSED';
   const members = project.members ?? [];
@@ -70,20 +69,6 @@ export default function ProjectCard({
                           </ReachOut>
                         )}
                         {m.id === studentId && 'You'}
-                        {owner && onRemoveMember && (
-                          <>
-                            {' · '}
-                            <button
-                              type="button"
-                              className="link"
-                              aria-label={`Remove ${m.name}`}
-                              disabled={busy}
-                              onClick={() => onRemoveMember(project, m)}
-                            >
-                              Remove
-                            </button>
-                          </>
-                        )}
                       </span>
                     </div>
                   </li>
@@ -112,7 +97,7 @@ export default function ProjectCard({
                   </Button>
                 ) : (
                   <Button size="sm" variant="solid" onClick={() => onJoin(project)} disabled={busy || full || closed}>
-                    {busy ? 'Joining…' : closed ? 'Closed' : full ? 'Team full' : 'Join project'}
+                    {busy ? 'Joining…' : full || closed ? 'Team full' : 'Join project'}
                   </Button>
                 ))}
               <ReachOut

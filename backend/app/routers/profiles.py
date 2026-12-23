@@ -45,18 +45,18 @@ def update_my_student_profile(
         user.name = payload.name.strip()
     if payload.avatar is not None:
         user.avatar = payload.avatar or None
-    # Optional fields: leaving one out keeps it, sending null clears it.
-    sent = payload.model_fields_set
-    if "cgpa" in sent:
+    if payload.cgpa is not None:
         student.cgpa = payload.cgpa
-    if "program" in sent:
+    if payload.program is not None:
         student.program = payload.program
-    if "bio" in sent:
+    if payload.bio is not None:
         student.bio = payload.bio
-    if "primary_domain_id" in sent:
-        if payload.primary_domain_id:
+    if payload.primary_domain_id is not None:
+        if payload.primary_domain_id == "":
+            student.primary_domain_id = None
+        else:
             _validate_domain_ids(db, [payload.primary_domain_id])
-        student.primary_domain_id = payload.primary_domain_id or None
+            student.primary_domain_id = payload.primary_domain_id
 
     if payload.skill_ids is not None:
         _validate_domain_ids(db, payload.skill_ids)
@@ -125,7 +125,7 @@ def update_my_professor_profile(
         user.avatar = payload.avatar or None
     if payload.department is not None:
         professor.department = payload.department.strip()
-    if "bio" in payload.model_fields_set:
+    if payload.bio is not None:
         professor.bio = payload.bio
     if payload.domain_ids is not None:
         _validate_domain_ids(db, payload.domain_ids)

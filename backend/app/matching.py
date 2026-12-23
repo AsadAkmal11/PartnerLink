@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-import logging
 from datetime import datetime, timezone
 
 from sqlalchemy import or_, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import DomainLinkType, Match, Student, StudentDomain
-
-logger = logging.getLogger("partnerlink")
 
 
 def _ids_for_type(student: Student, link_type: DomainLinkType) -> set[str]:
@@ -117,21 +113,6 @@ def recompute_all_matches(db: Session) -> int:
 
 
 def recompute_for_student(db: Session, student_id: str) -> None:
-    """Refresh one student's scores.
-
-    Another request can insert the same pair (or delete a student) at the same moment, so a
-    conflict is retried once. Scores are only a cache: they never fail the caller's request.
-    """
-    for _ in range(2):
-        try:
-            _recompute_for_student(db, student_id)
-            return
-        except IntegrityError:
-            db.rollback()
-    logger.warning("Match refresh for student %s skipped after repeated conflicts", student_id)
-
-
-def _recompute_for_student(db: Session, student_id: str) -> None:
     student = db.execute(
         select(Student)
         .where(Student.id == student_id)
@@ -149,18 +130,14 @@ def _recompute_for_student(db: Session, student_id: str) -> None:
         .scalars()
         .all()
     )
-    existing = {
-        (m.student_a_id, m.student_b_id): m
-        for m in db.execute(
-            select(Match).where(or_(Match.student_a_id == student_id, Match.student_b_id == student_id))
-        ).scalars()
-    }
     now = datetime.now(timezone.utc)
 
     for other in others:
         a_id, b_id = _ordered_pair(student.id, other.id)
         score = compute_similarity(student, other)
-        row = existing.get((a_id, b_id))
+        row = db.execute(
+            select(Match).where(Match.student_a_id == a_id, Match.student_b_id == b_id)
+        ).scalar_one_or_none()
         if row:
             row.similarity_score = score
             row.updated_at = now
