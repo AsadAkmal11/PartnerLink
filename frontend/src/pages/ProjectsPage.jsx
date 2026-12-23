@@ -125,7 +125,7 @@ export default function ProjectsPage() {
   const load = useCallback(async () => {
     setError('');
     try {
-      setProjects(await api.projects({ search, domain, mine: view === 'mine' ? 'true' : '' }));
+      setProjects(await api.projects({ search, domain, mine: view === 'mine' ? 'true' : '', joined: view === 'joined' ? 'true' : '' }));
     } catch (err) {
       setError(err.message);
       setProjects([]);
@@ -161,11 +161,6 @@ export default function ProjectsPage() {
       setBusyId('');
     }
   }
-
-  const shown =
-    view === 'joined' && projects
-      ? projects.filter((p) => p.members?.some((m) => m.id === student?.id))
-      : projects;
 
   const toEditForm = (p) => ({
     id: p.id,
@@ -244,7 +239,7 @@ export default function ProjectsPage() {
           <span />
         )}
         <p className="label" aria-live="polite">
-          {shown ? `${shown.length} ${shown.length === 1 ? 'project' : 'projects'}` : 'Loading…'}
+          {projects ? `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}` : 'Loading…'}
         </p>
       </div>
 
@@ -265,8 +260,8 @@ export default function ProjectsPage() {
           </p>
         )}
         {error && <p className="err">{error}</p>}
-        {shown === null && <p className="loading">Loading projects</p>}
-        {shown?.length === 0 && !error && (
+        {projects === null && <p className="loading">Loading projects</p>}
+        {projects?.length === 0 && !error && (
           <p className="empty">
             {view === 'mine'
               ? 'You have not posted any projects yet.'
@@ -275,9 +270,9 @@ export default function ProjectsPage() {
                 : 'No open projects match these filters.'}
           </p>
         )}
-        {shown?.length > 0 && (
+        {projects?.length > 0 && (
           <ul className="grid-3" key={view}>
-            {shown.map((p, i) => {
+            {projects.map((p, i) => {
               const owner = isFaculty && professor?.id === p.professor.id;
               return (
                 <ProjectCard
@@ -300,6 +295,13 @@ export default function ProjectsPage() {
                       setNotice(`You left “${proj.title}”.`);
                     })
                   }
+                  onRemoveMember={(proj, member) => {
+                    if (window.confirm(`Remove ${member.name} from “${proj.title}”?`))
+                      act(proj, async () => {
+                        await api.removeMember(proj.id, member.id);
+                        setNotice(`Removed ${member.name} from “${proj.title}”.`);
+                      });
+                  }}
                   onEdit={(proj) => {
                     setNotice('');
                     setEditing(toEditForm(proj));

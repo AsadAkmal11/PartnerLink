@@ -38,7 +38,7 @@ def list_approved_professors(
     for professor in professors:
         if not professor.approval or professor.approval.status != ApprovalStatus.APPROVED:
             continue
-        profile = professor_profile_out(professor, open_projects_only=True)
+        profile = professor_profile_out(professor, public=True)
         if needle:
             hay = f"{profile.name} {profile.email} {profile.department}".lower()
             if needle not in hay:

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
@@ -38,6 +38,20 @@ def _get_project(db: Session, project_id: str) -> Project:
     return project
 
 
+def _lock_project(db: Session, project_id: str) -> None:
+    """Hold the project's row until commit, so team changes are checked one at a time.
+
+    A no-op UPDATE rather than SELECT ... FOR UPDATE, which SQLite ignores. Call it before
+    loading the project, so the member count read afterwards is current.
+    """
+    db.execute(
+        update(Project)
+        .where(Project.id == project_id)
+        .values(updated_at=Project.updated_at)
+        .execution_options(synchronize_session=False)
+    )
+
+
 def _require_owner(db: Session, user: User, project: Project) -> None:
     if user.role == UserRole.admin:
         return
@@ -63,6 +77,7 @@ def list_projects(
     search: str | None = None,
     domain: str | None = Query(default=None, description="Research domain or skill name"),
     mine: bool = Query(default=False, description="Only projects posted by the signed-in faculty member"),
+    joined: bool = Query(default=False, description="Only projects the signed-in student has joined, closed ones included"),
     include_closed: bool = False,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
@@ -70,6 +85,7 @@ def list_projects(
     projects = db.execute(_project_query().order_by(Project.created_at.desc())).scalars().all()
     own_professor = load_professor(db, user.id) if user.role == UserRole.professor else None
     own_id = own_professor.id if own_professor else None
+    own_student = load_student(db, user.id) if joined and user.role == UserRole.student else None
 
     needle = (search or "").strip().lower()
     domain_needle = (domain or "").strip().lower()
@@ -80,7 +96,10 @@ def list_projects(
             continue
         # Everyone sees open projects from approved faculty; owners and admins also see the rest.
         approved = bool(project.professor.approval and project.professor.approval.status == ApprovalStatus.APPROVED)
-        if not is_own and user.role != UserRole.admin:
+        if joined:
+            if not own_student or all(m.student_id != own_student.id for m in project.members):
+                continue
+        elif not is_own and user.role != UserRole.admin:
             if not approved or project.status != ProjectStatus.OPEN:
                 continue
         elif not include_closed and not mine and project.status != ProjectStatus.OPEN:
@@ -129,8 +148,14 @@ def update_project(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
+    _lock_project(db, project_id)
     project = _get_project(db, project_id)
     _require_owner(db, user, project)
+    if payload.team_size is not None and payload.team_size < len(project.members):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"{len(project.members)} students have already joined, so the team can't be smaller than that",
+        )
     if payload.title is not None:
         project.title = payload.title.strip()
     if payload.summary is not None:
@@ -178,6 +203,7 @@ def join_project(
     user: User = Depends(get_current_user),
 ):
     student = _require_student(db, user)
+    _lock_project(db, project_id)
     project = _get_project(db, project_id)
     approved = bool(project.professor.approval and project.professor.approval.status == ApprovalStatus.APPROVED)
     if not approved or project.status != ProjectStatus.OPEN:
@@ -203,6 +229,25 @@ def leave_project(
     membership = next((m for m in project.members if m.student_id == student.id), None)
     if not membership:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="You are not a member of this project")
+    project.members.remove(membership)
+    db.commit()
+    db.expire_all()
+    return project_out(_get_project(db, project.id))
+
+
+@router.delete("/{project_id}/members/{student_id}", response_model=ProjectOut)
+def remove_member(
+    project_id: str,
+    student_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """The faculty member who posted a project (or an admin) takes a student off its team."""
+    project = _get_project(db, project_id)
+    _require_owner(db, user, project)
+    membership = next((m for m in project.members if m.student_id == student_id), None)
+    if not membership:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That student is not on this project")
     project.members.remove(membership)
     db.commit()
     db.expire_all()
